@@ -1,3 +1,5 @@
+Monitormixe für DiGiCo-Pulte, direkt vom Handy oder Tablet. Fork von OSCWebMixer2, kein Produkt von DiGiCo.
+
 # OSCWebMixer2
 
 A rewrite of [OSCWebMixer](https://github.com/castles/OSCWebMixer) - A server that allows multiple web clients to control their own mix as well as external devices for a DiGiCo sound desk. It currently works with SD Series and Quantum consoles.
