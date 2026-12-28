@@ -17,7 +17,7 @@ const CTRL_C = "\u0003";
 const running = new Map();
 
 /** a copy, because the start files use the settings next to them. The name has everything a folder of a download may have */
-function createCopy(t, { withPackages = true } = {})
+async function createCopy(t, { withPackages = true } = {})
 {
 	const parent = fs.mkdtempSync(path.join(os.tmpdir(), "webmixer-start-")), folder = path.join(parent, "Aux Pilot (1) ü");
 	//hooks run in the order they were made, and Windows doesn't delete a folder that is in use
@@ -28,7 +28,8 @@ function createCopy(t, { withPackages = true } = {})
 	});
 	for(const name of ["index.js", "lib", "web", "admin", "tools", "plugins", "package.json", "package-lock.json"])
 	{
-		fs.cpSync(path.join(ROOT, name), path.join(folder, name), { recursive: true });
+		//not cpSync: on Windows, Node.js 22 copies folders to the wrong place when the name of the target has an "ü"
+		await fs.promises.cp(path.join(ROOT, name), path.join(folder, name), { recursive: true });
 	}
 	withPackages && fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(folder, "node_modules"), "junction");
 	return folder;
@@ -42,7 +43,12 @@ function start(folder, args = [], env = {})
 	const run = { child, output: "", code: undefined, press: (key) => child.stdin.write(key) };
 	child.stdout.on("data", (data) => { run.output += data; });
 	child.stderr.on("data", (data) => { run.output += data; });
-	run.exited = new Promise((resolve) => child.on("exit", (code) => { run.code = code; resolve(); }));
+	run.exited = new Promise((resolve) =>
+	{
+		child.on("exit", (code) => { run.code = code; resolve(); });
+		//it didn't even start. Without this the test would wait for its end for ever
+		child.on("error", (err) => { run.output += err.message; run.code = null; resolve(); });
+	});
 	running.set(folder, [...running.get(folder) ?? [], run]);
 	return run;
 }
@@ -60,7 +66,7 @@ describe("the start files", { concurrency: 3 }, () =>
 {
 	test("shows the address, and Ctrl+C ends everything", async (t) =>
 	{
-		const folder = createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
+		const folder = await createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
 		const run = start(folder);
 		await waitFor(() => run.output.includes("ready to use"), () => `AuxPilot. Output:\n${run.output}`, 60000);
 		assert.match(run.output, /MUSICIANS OPEN THIS ADDRESS:/);
@@ -76,7 +82,7 @@ describe("the start files", { concurrency: 3 }, () =>
 
 	test("when the window is closed, AuxPilot ends as well", async (t) =>
 	{
-		const folder = createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
+		const folder = await createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
 		const run = start(folder);
 		await waitFor(() => isOpen(url), () => `the page. Output:\n${run.output}`, 60000);
 		run.child.kill("SIGKILL");
@@ -85,7 +91,7 @@ describe("the start files", { concurrency: 3 }, () =>
 
 	test("the demo works at once, with its own settings", async (t) =>
 	{
-		const folder = createCopy(t), demo = path.join(folder, "demo");
+		const folder = await createCopy(t), demo = path.join(folder, "demo");
 		const url = await writeSettings(demo, await freeUdpPort());
 		const run = start(folder, ["--demo"]);
 		await waitFor(() => run.output.includes("ready to use"), () => `the demo. Output:\n${run.output}`, 60000);
@@ -100,7 +106,7 @@ describe("the start files", { concurrency: 3 }, () =>
 
 	test("the demo never talks to another computer", async (t) =>
 	{
-		const folder = createCopy(t), demo = path.join(folder, "demo");
+		const folder = await createCopy(t), demo = path.join(folder, "demo");
 		await writeSettings(demo, 9000);
 		const file = path.join(demo, "config", "global.json"), settings = JSON.parse(fs.readFileSync(file, "utf-8"));
 		fs.writeFileSync(file, JSON.stringify({ ...settings, desk: { ip: "10.255.255.1", port: 9000 } }));
@@ -112,7 +118,7 @@ describe("the start files", { concurrency: 3 }, () =>
 
 	test("a port that is in use: it says so and doesn't pretend to run", async (t) =>
 	{
-		const folder = createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
+		const folder = await createCopy(t), desk = await startDesk(t), url = await writeSettings(folder, desk.port);
 		const first = start(folder);
 		await waitFor(() => isOpen(url), () => `the page. Output:\n${first.output}`, 60000);
 		const second = start(folder);
@@ -124,16 +130,16 @@ describe("the start files", { concurrency: 3 }, () =>
 
 	test("without internet at the first start it says what to do", async (t) =>
 	{
-		const folder = createCopy(t, { withPackages: false });
+		const folder = await createCopy(t, { withPackages: false });
 		const run = start(folder, [], { npm_config_registry: "http://127.0.0.1:9/", npm_config_fetch_retries: "0", npm_config_cache: path.join(folder, "cache"), npm_config_offline: "true" });
 		await waitFor(() => run.code !== undefined, () => `the end. Output:\n${run.output}`, 90000);
 		assert.equal(run.code, 1);
 		assert.match(run.output, /only the first time[\s\S]*The download didn't work\. Is this computer connected to the internet\?/);
 	});
 
-	test("packages that are missing, incomplete or outdated are noticed", (t) =>
+	test("packages that are missing, incomplete or outdated are noticed", async (t) =>
 	{
-		const folder = createCopy(t, { withPackages: false });
+		const folder = await createCopy(t, { withPackages: false });
 		assert.equal(isInstalled(ROOT), true);
 		assert.equal(isInstalled(folder), false);
 		const packages = { "": {}, "node_modules/a": { resolved: "a-1" }, "node_modules/b": { resolved: "b-1", optional: true }, "node_modules/c": { resolved: "c-1", dev: true } };

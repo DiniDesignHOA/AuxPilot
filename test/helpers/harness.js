@@ -161,7 +161,8 @@ async function startMixer(t, desk, { config = {}, state = ALL_RELEASED, mixes, l
 
 	for(const name of ["index.js", "lib", "web", "admin"].filter((name) => fs.existsSync(path.join(source, name))))
 	{
-		fs.cpSync(path.join(source, name), path.join(dir, name), { recursive: true });
+		//not cpSync, see start.test.js
+		await fs.promises.cp(path.join(source, name), path.join(dir, name), { recursive: true });
 	}
 	fs.mkdirSync(path.join(dir, "plugins"));
 	fs.mkdirSync(path.join(dir, "config"));
