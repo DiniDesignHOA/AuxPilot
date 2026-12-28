@@ -84,7 +84,7 @@ describe("connection to the desk", { concurrency: true }, () =>
 		const client = await connect(t, mixer);
 
 		desk.command("offline");
-		await waitFor(() => client.closed, "the browser to be disconnected", 12000);
+		await waitFor(() => client.closed, "the browser to be disconnected");
 		assert.match(mixer.output, /not responding/);
 
 		desk.command("online");

@@ -6,7 +6,7 @@ const { openMixer } = require("./helpers/fakeBrowser.js");
 const { levelAddress, panAddress } = require("./helpers/harness.js");
 
 const channel = (number) => ({ enabled: true, label: `Ch ${number}`, channel: number, order: number, title: "", icon: "" });
-const aux = (number, stereo) => ({ enabled: true, label: `Mix ${number}`, channel: number, stereo, colour: "#993333", icon: "" });
+const aux = (number, stereo) => ({ enabled: true, label: `Mix ${number}`, channel: number, channels: [1, 3], stereo, colour: "#993333", icon: "" });
 const CONFIG = { config: { snapshot: "", channels: [channel(1), channel(3)], aux: [aux(2, false), aux(5, true)] } };
 
 test("the page opens a mix, asks for its values and unlocks what the desk has answered", () =>
@@ -62,4 +62,17 @@ test("tapping a level twice changes nothing", () =>
 	slider.dispatchEvent({ type: "dblclick" });
 	assert.deepEqual(page.sent, []);
 	assert.equal(slider.value, before);
+});
+
+test("only the channels of the chosen mix are asked for", () =>
+{
+	const page = openMixer();
+	page.receive({ config: { ...CONFIG.config, aux: [aux(2, false), { ...aux(5, false), channels: [3] }] } });
+	page.sent.length = 0;
+	page.selectMix(5);
+	assert.deepEqual(page.sent, [{ mix: 5 }, { address: levelAddress(3, 5) + "/?", args: [] }]);
+	const row = (number) => page.slider("level", number).closest("div");
+	assert.deepEqual([1, 3].map((number) => row(number).classList.contains("disabled")), [true, false]);
+	page.selectMix(2);
+	assert.equal(row(1).classList.contains("disabled"), false);
 });

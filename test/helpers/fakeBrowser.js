@@ -23,9 +23,11 @@ class FakeElement
 		this.classList = {
 			contains: (name) => classes().includes(name),
 			add: (name) => { this.className = [...classes(), name].join(" "); },
+			toggle: (name, isOn) => { this.classList.remove(name); if(isOn) { this.classList.add(name); } },
 			remove: (name) => { this.className = classes().filter((c) => c !== name).join(" "); }
 		};
 	}
+	closest(tag) { return this.nodeName === tag.toUpperCase() ? this : this.parentNode?.closest(tag) ?? null; }
 	appendChild(child) { child.parentNode = this; this.children.push(child); }
 	set innerHTML(html) { this.children = []; this.selected = undefined; }
 	addEventListener(type, listener) { (this.listeners[type] ??= []).push(listener); }

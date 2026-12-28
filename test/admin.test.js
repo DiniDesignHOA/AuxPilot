@@ -3,7 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
-const { waitFor, startDesk, startMixer, connect, upgradeStatus, freeTcpPort, freeUdpPort, levelAddress, auxNameAddress } = require("./helpers/harness.js");
+const path = require("node:path");
+const { waitFor, startDesk, startMixer, connect, upgradeStatus, freeTcpPort, freeUdpPort, levelAddress } = require("./helpers/harness.js");
 
 const STATE = {
 	uuid: "", name: "Default", sessionName: "",
@@ -28,23 +29,33 @@ function adminForm(mixer, desk, extra = [])
 	]);
 }
 
-test("the mixer opens at / and the admin area at /admin", async (t) =>
+test("the mixer opens at /, the original one at /classic and its admin area at /classic/admin", async (t) =>
 {
 	const mixer = await startMixer(t, await startDesk(t));
-	const index = await fetch(mixer.url + "/");
-	assert.equal(index.status, 200);
-	assert.match(await index.text(), /<title>OSC Web Mixer<\/title>/);
-	const admin = await fetch(mixer.url + "/admin");
+	for(const [path, title] of [["/", "AuxPilot"], ["/classic", "OSC Web Mixer"]])
+	{
+		const response = await fetch(mixer.url + path);
+		assert.equal(response.status, 200);
+		const page = await response.text();
+		assert.ok(page.includes(`<title>${title}</title>`));
+		for(const [, file] of page.matchAll(/(?:src|href)="(\/[^"]+\.\w+)"/g))
+		{
+			assert.equal((await fetch(mixer.url + file)).status, 200, `${file} on ${path}`);
+		}
+	}
+	//old Safari versions keep showing the cached old page as long as this file exists
+	assert.equal((await fetch(mixer.url + "/manifest.appcache")).status, 404);
+	const admin = await fetch(mixer.url + "/classic/admin");
 	assert.equal(admin.status, 200);
 	assert.match(await admin.text(), /name="desk_ip"/);
 });
 
 /** ask without letting fetch() clean up the path */
-function rawRequest(mixer, method, path, headers = {})
+function rawRequest(mixer, method, path, headers = {}, localAddress)
 {
 	return new Promise((resolve, reject) =>
 	{
-		http.request({ host: "127.0.0.1", port: mixer.httpPort, method, path, headers }, (response) =>
+		http.request({ host: "127.0.0.1", port: mixer.httpPort, method, path, headers, localAddress }, (response) =>
 		{
 			let body = "";
 			response.on("data", (data) => { body += data; });
@@ -55,24 +66,64 @@ function rawRequest(mixer, method, path, headers = {})
 
 const AUTHORIZATION = "Basic " + Buffer.from("admin:test-only").toString("base64");
 
+/** every page and interface of the admin area */
+const ADMIN_ROUTES = [
+	["GET", "/admin"], ["POST", "/admin"], ["GET", "/admin/token"], ["GET", "/admin/overview"], ["GET", "/admin/icons"], ["POST", "/admin/mixes"], ["POST", "/admin/channels"], ["GET", "/admin/presets"], ["GET", "/admin/presets/1"], ["GET", "/admin/presets/1/download"], ["POST", "/admin/presets"], ["GET", "/admin/settings"], ["POST", "/admin/settings"], ["GET", "/admin/password"], ["GET", "/admin/panel/main.js"],
+	["GET", "/classic/admin"], ["POST", "/classic/admin"],
+	["GET", "/admin.html"], ["GET", "/admin.js"], ["GET", "/admin.css"],
+	["GET", "/config"], ["GET", "/aux"], ["GET", "/channels"],
+	["GET", "/api/presets"], ["GET", "/api/presets/1/download"],
+	["POST", "/api/presets/save-current-state"], ["POST", "/api/presets/1/load"], ["DELETE", "/api/presets/1"]
+];
+
+test("without a password other devices reach nothing of the admin area, the musicians notice nothing", async (t) =>
+{
+	if(process.platform == "darwin")
+	{
+		return t.skip("this computer has no second loopback address");
+	}
+	const preset = { ...STATE, uuid: "1", name: "Show", lastChanged: "" };
+	const desk = await startDesk(t);
+	const mixer = await startMixer(t, desk, { presets: [preset], env: { NODE_OPTIONS: `--require ${JSON.stringify(path.join(__dirname, "helpers", "otherDevice.js").replaceAll("\\", "/"))}` } });
+	const other = "127.0.0.2";
+	const before = ["global.json", "state.json", "presets.json"].map(mixer.readConfig);
+	const { token } = JSON.parse((await rawRequest(mixer, "GET", "/admin/token")).body);
+
+	//whatever a device says about itself doesn't help
+	const claims = [{}, { host: "localhost" }, { "x-forwarded-for": "127.0.0.1" }, { "x-real-ip": "127.0.0.1", forwarded: "for=127.0.0.1", host: "127.0.0.1" }, { authorization: AUTHORIZATION }];
+	for(const [method, path] of ADMIN_ROUTES)
+	{
+		for(const headers of claims)
+		{
+			const { status, body } = await rawRequest(mixer, method, path, headers, other);
+			assert.equal(status, 403, `${method} ${path} ${JSON.stringify(headers)}`);
+			assert.match(body, /ADMIN_PASSWORD/);
+		}
+		if(method == "GET")
+		{
+			assert.equal((await rawRequest(mixer, method, path)).status, 200, `${path} on the server itself`);
+		}
+	}
+	assert.deepEqual(["global.json", "state.json", "presets.json"].map(mixer.readConfig), before);
+	assert.equal(await upgradeStatus(t, mixer, { path: "/admin", protocols: [token], localAddress: other }), 401);
+	assert.equal(await upgradeStatus(t, mixer, { path: "/admin", protocols: [token] }), 101);
+
+	assert.equal((await rawRequest(mixer, "GET", "/", {}, other)).status, 200);
+	assert.equal(await upgradeStatus(t, mixer, { localAddress: other }), 101);
+	assert.doesNotMatch(mixer.output, /Uncaught/);
+});
+
 test("ADMIN_PASSWORD protects every admin page and interface", async (t) =>
 {
 	const preset = { ...STATE, uuid: "1", name: "Show", lastChanged: "" };
 	const mixer = await startMixer(t, await startDesk(t), { env: { ADMIN_PASSWORD: "test-only" }, presets: [preset] });
-	const routes = [
-		["GET", "/admin"], ["POST", "/admin"], ["GET", "/admin/token"],
-		["GET", "/admin.html"], ["GET", "/admin.js"], ["GET", "/admin.css"],
-		["GET", "/config"], ["GET", "/aux"], ["GET", "/channels"],
-		["GET", "/api/presets"], ["GET", "/api/presets/1/download"],
-		["POST", "/api/presets/save-current-state"], ["POST", "/api/presets/1/load"], ["DELETE", "/api/presets/1"]
-	];
-	for(const [method, path] of routes)
+	for(const [method, path] of ADMIN_ROUTES)
 	{
 		assert.equal((await rawRequest(mixer, method, path)).status, 401, `${method} ${path}`);
 	}
 	assert.equal(mixer.readConfig("presets.json").length, 1);
 
-	for(const path of ["/admin", "/admin.html", "/admin.js", "/admin.css", "/config", "/aux", "/channels", "/api/presets"])
+	for(const path of ["/admin", "/classic/admin", "/admin/overview", "/admin.html", "/admin.js", "/admin.css", "/config", "/aux", "/channels", "/api/presets"])
 	{
 		assert.equal((await rawRequest(mixer, "GET", path, { authorization: AUTHORIZATION })).status, 200, path);
 	}
@@ -85,6 +136,7 @@ test("unusual spellings do not get around the password", async (t) =>
 	const paths = [
 		"/ADMIN.HTML", "/%61dmin.html", "//admin.html", "/./admin.html", "/images/../admin.html", "/images/..%2fadmin.html",
 		"/admin.html/", "/admin.html.", "/admin.html::$DATA", "/ADMIN~1.HTM", "/../admin/admin.html", "/..%5cadmin%5cadmin.html",
+		"/Classic/Admin", "/classic//admin", "/classic/%61dmin", "/classic/admin/", "/Admin/Overview", "/admin//panel/main.js",
 		"/Config", "/%63onfig", "//config", "/config/", "/config/global.json", "/API/presets"
 	];
 	for(const path of paths)
@@ -170,16 +222,19 @@ test("saving the admin form keeps the file formats, also with 48 channels", asyn
 	const saved = mixer.readConfig("global.json");
 	assert.deepEqual(Object.keys(saved).sort(), ["debug", "desk", "externalDevices", "osc", "server"]);
 	assert.equal(saved.desk.ip, "127.0.0.1");
-	assert.deepEqual(saved.externalDevices, [{ broadcast: true, name: "TouchOSC", ip: "127.0.0.2", port: "9001", loopback: false }]);
+	assert.deepEqual(saved.externalDevices, [{ broadcast: true, name: "TouchOSC", ip: "127.0.0.2", port: 9001, loopback: false }]);
 
 	const state = mixer.readConfig("state.json");
 	assert.deepEqual(state.auxes, STATE.auxes);
 	assert.deepEqual(state.channels, channels.map((i) => ({ enabled: i !== 40, displayOrder: i + 1, title: i === 0 ? "Drums" : "", icon: "" })));
 
-	//browsers have to load the new selection. A renamed aux is sent to the desk (phase 3 changes this)
+	//browsers have to load the new selection. Names are never sent to the desk
 	await waitFor(() => client.closed, "the browser to be disconnected");
-	await waitFor(() => desk.changes.length, "the new name at the desk");
-	assert.deepEqual(desk.changes, [{ address: auxNameAddress(1), args: ["Renamed"] }]);
+	const next = await connect(t, mixer, { mix: 1 });
+	assert.notEqual(next.config.aux[0].label, "Renamed");
+	await next.load(levelAddress(1, 1));
+	await new Promise((resolve) => setTimeout(resolve, 300));
+	assert.deepEqual(desk.changes, []);
 });
 
 test("presets can be saved, listed, loaded, downloaded and deleted", async (t) =>
@@ -200,14 +255,18 @@ test("presets can be saved, listed, loaded, downloaded and deleted", async (t) =
 	assert.equal((await save("New show")).status, 201);
 	assert.equal((await save("New show")).status, 409);
 	assert.equal((await save(" ")).status, 400);
-	const [, saved] = mixer.readConfig("presets.json");
+	//what was set before loading is kept, as in the new admin area
+	assert.deepEqual(mixer.readConfig("presets.json").map((preset) => preset.name), ["Old show", "Vor dem Laden", "New show"]);
+	const [, backup, saved] = mixer.readConfig("presets.json");
+	assert.equal(backup.auxes.every((aux) => aux.enabled), true);
+	assert.deepEqual(Object.keys(mixer.readConfig("mixes.json").presets), [backup.uuid, saved.uuid]);
 	assert.deepEqual(Object.keys(saved).sort(), ["auxes", "channels", "lastChanged", "name", "sessionName", "uuid"]);
 	assert.deepEqual(saved.channels, STATE.channels);
 
 	assert.deepEqual(await (await fetch(`${api}/${existing.uuid}/download`)).json(), existing);
 	assert.equal((await fetch(`${api}/${existing.uuid}`, { method: "DELETE" })).status, 200);
 	assert.equal((await fetch(`${api}/${existing.uuid}`, { method: "DELETE" })).status, 404);
-	assert.deepEqual(mixer.readConfig("presets.json").map((preset) => preset.name), ["New show"]);
+	assert.deepEqual(mixer.readConfig("presets.json").map((preset) => preset.name), ["Vor dem Laden", "New show"]);
 });
 
 test("changing both ports in the admin area keeps everything working", async (t) =>
@@ -221,6 +280,7 @@ test("changing both ports in the admin area keeps everything working", async (t)
 	}) });
 	assert.match(await response.text(), new RegExp(`:${httpPort}/admin`));
 	await waitFor(() => old.closed, "the old connection to close");
+	await mixer.ready(2); //another OSC port is another connection, so everything is read again
 
 	const moved = { ...mixer, httpPort, oscPort, url: `http://127.0.0.1:${httpPort}` };
 	assert.equal((await rawRequest(moved, "GET", "/config")).status, 401);
@@ -234,7 +294,7 @@ test("changing both ports in the admin area keeps everything working", async (t)
 
 	//a session change on the new port
 	desk.command("session");
-	await mixer.ready(2);
+	await mixer.ready(3);
 	assert.equal((await connect(t, moved)).config.channels[0].label, "Kick S2");
 	assert.doesNotMatch(mixer.output, /Uncaught/);
 });

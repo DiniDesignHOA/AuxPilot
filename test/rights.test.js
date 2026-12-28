@@ -15,19 +15,19 @@ const STATE = {
  * Send messages that must be refused, followed by one that is allowed.
  * Messages keep their order, so everything that got through would be at the desk by then.
  */
-async function expectRefused(client, desk, messages)
+async function expectRefused(client, desk, messages, last = levelAddress(4, 1))
 {
-	await client.load(levelAddress(4, 1));
+	await client.load(last);
 	const before = desk.changes.length;
 	for(const [address, args] of messages)
 	{
 		client.send(address, args);
 	}
 	const marker = -40 - before;
-	client.send(levelAddress(4, 1), [marker]);
+	client.send(last, [marker]);
 	await waitFor(() => desk.changes.length > before, "the allowed change at the desk");
-	assert.deepEqual(desk.changes.slice(before), [{ address: levelAddress(4, 1), args: [marker] }]);
-	assert.ok(desk.changes.every((msg) => msg.address === levelAddress(4, 1)), "something got through earlier");
+	assert.deepEqual(desk.changes.slice(before), [{ address: last, args: [marker] }]);
+	assert.ok(desk.changes.every((msg) => msg.address === last), "something got through earlier");
 }
 
 describe("rights of musicians", { concurrency: true }, () =>
@@ -190,6 +190,7 @@ describe("rights of musicians", { concurrency: true }, () =>
 		//too loud: the desk gets the limit and the browser is told what really happened
 		client.send(address, [3]);
 		await client.waitForMessage(address, [-5]);
+		await waitFor(() => desk.changes.length, "the limit at the desk");
 		assert.deepEqual(desk.changes, [{ address, args: [-5] }]);
 
 		//someone at the desk goes above the limit. Trying to go up changes nothing, going down works
@@ -211,7 +212,7 @@ describe("rights of musicians", { concurrency: true }, () =>
 	test("a broken mixes.json stops the start instead of dropping the limits", async (t) =>
 	{
 		const desk = await startDesk(t);
-		for(const mixes of [{ mixes: { 1: { maxLevel: "5" } } }, { mixes: { 1: { maxLevel: 11 } } }, []])
+		for(const mixes of [{ mixes: { 1: { maxLevel: "5" } } }, { mixes: { 1: { type: "box" } } }, { mixes: { 1: { maxLevel: 11 } } }, []])
 		{
 			const mixer = await startMixer(t, desk, { mixes, waitUntilReady: false });
 			await waitFor(() => /mixes\.json/.test(mixer.output), "the error message");
@@ -257,11 +258,11 @@ describe("rights of musicians", { concurrency: true }, () =>
 	test("the admin reaches every mix, but only with valid values", async (t) =>
 	{
 		const desk = await startDesk(t);
-		const mixer = await startMixer(t, desk, { state: STATE, mixes: { mixes: { 1: { maxLevel: -5 } } } });
-		const admin = await connect(t, mixer, { admin: true });
+		const mixer = await startMixer(t, desk, { env: { ADMIN_PASSWORD: "test-only" }, state: STATE, mixes: { mixes: { 1: { maxLevel: -5 } } } });
+		const admin = await connect(t, mixer, { panel: true, mix: 2 });
 		assert.equal(admin.config.aux.length, 3);
 		await admin.load(levelAddress(2, 2));
-		await expectRefused(admin, desk, [[levelAddress(2, 2), [11]], ["/Snapshots/Current_Snapshot", [2]], [auxNameAddress(1), ["x"]]]);
+		await expectRefused(admin, desk, [[levelAddress(2, 2), [11]], ["/Snapshots/Current_Snapshot", [2]], [auxNameAddress(1), ["x"]]], levelAddress(4, 2));
 		admin.send(levelAddress(2, 2), [2]);
 		await waitFor(() => desk.changes.some((msg) => msg.address === levelAddress(2, 2)), "the admin's change");
 	});

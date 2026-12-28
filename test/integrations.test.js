@@ -116,7 +116,7 @@ test("devices that are not registered are ignored", async (t) =>
 	//anything that got through would have arrived before this one
 	desk.command(`set ${levelAddress(2, 2)} -8`);
 	await client.waitForMessage(levelAddress(2, 2), [-8]);
-	assert.deepEqual(client.messages.map((msg) => msg.address), [levelAddress(2, 2)]);
+	assert.deepEqual(client.messages.map((msg) => msg.address).filter((address) => !/stereo_mode$|^\/Snapshot/.test(address)), [levelAddress(2, 2)]);
 	assert.deepEqual(desk.changes, []);
 	assert.equal(client.closed, false);
 	assert.equal(mixer.output.split("not registered").length, 2, "one warning per device is enough");
