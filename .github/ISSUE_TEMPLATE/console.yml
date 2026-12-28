@@ -1,0 +1,51 @@
+name: It works (or not) with my console
+description: Tell us about a console nobody has checked yet
+labels: [ console ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** Please don't post passwords, network addresses, WiFi names or names from a show. Check screenshots and logs for them, too.
+  - type: input
+    id: console
+    attributes:
+      label: Console
+      description: Model, or "demo" or "offline software"
+      placeholder: SD12
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Software version of the console
+      placeholder: V1234
+  - type: input
+    id: system
+    attributes:
+      label: Computer AuxPilot runs on
+      description: Operating system, and whether you use Docker or a start file
+      placeholder: Debian 13 with Docker
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or tablet
+      description: Device, system version and browser
+      placeholder: iPad Air, iPadOS 26, Safari
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      options:
+        - label: The names of mixes and channels appear
+        - label: Level
+        - label: Pan
+        - label: Raising a level turns on a send that is off
+        - label: Mixes stay open and faders are right after a snapshot
+        - label: Another session
+        - label: DiGiCo iPad app at the same time
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
