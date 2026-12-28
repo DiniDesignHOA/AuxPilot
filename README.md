@@ -1,6 +1,6 @@
 ![AuxPilot on a tablet and a phone](docs/images/en/banner.png)
 
-# AuxPilot
+# AuxPilot OSCWebmixer2
 
 **Every musician sets their own monitor mix, on phone or tablet, straight on the DiGiCo console.**
 
