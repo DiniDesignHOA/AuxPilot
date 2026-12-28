@@ -75,7 +75,7 @@ parentPort.on("message", (action) =>
 	if(action === "look")
 	{
 		const { reloadOffline, unreachable } = byId;
-		parentPort.postMessage({ isReloadShown: reloadOffline.hidden === false, isUnreachableShown: unreachable.hidden === false, reloads,
+		parentPort.postMessage({ hasLevels: levels().length > 0 && !levels().includes("unbekannt"), isReloadShown: reloadOffline.hidden === false, isUnreachableShown: unreachable.hidden === false, reloads,
 			isLocked: byId.lock.attributes["aria-pressed"] === "true", isReloadEnabled: !reloadOffline.disabled });
 	}
 	else if(action === "leave")

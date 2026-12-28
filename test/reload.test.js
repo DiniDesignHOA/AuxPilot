@@ -113,6 +113,8 @@ describe("loading the page again", { concurrency: true }, () =>
 				assert.equal(page.mix, null);
 				page.click("mixes", mix);
 				page.click("groups", 2);
+				//the first time the server has to ask the console, at most 40 questions a second for everybody. That isn't loading again
+				await waitFor(() => { page.click("look"); return page.last().hasLevels; }, "the levels of the mix");
 				page.click("showStage");
 				page.click("lock");
 				await wait(100);
