@@ -191,6 +191,12 @@ async function submitConfigForm()
 		body: new URLSearchParams(new FormData(configForm))
 	});
 
+	if(!response.ok)
+	{
+		alert(await response.text());
+		return false;
+	}
+
 	//if the server port changed, it sends a redirect script since it's now listening on a different port
 	const text = await response.text();
 	const redirect = text.match(/document\.location\.href="([^"]+)"/);
@@ -254,6 +260,16 @@ function createCheckboxField(name, checked, label, tooltip = "", labelClass = ""
 
 
 	return checkboxLabel;
+}
+
+/**
+ * Names come from the desk and are not sent there any more
+ * @param {HTMLInputElement} field
+ */
+function showOnly(field)
+{
+	field.readOnly = true;
+	field.title = "This is the name on the desk. Webmixer doesn't change it there.";
 }
 
 let iconTarget = null;
@@ -332,6 +348,7 @@ function createAux(number, enabled, name, colour, icon)
 	let auxName = document.createElement("input");
 	auxName.name = "auxName[]";
 	auxName.value = name;
+	showOnly(auxName);
 	auxNameLabel.appendChild(auxName);
 	auxWrap.appendChild(auxNameLabel);
 
@@ -440,6 +457,7 @@ function createChannel(number, enabled, name, order, icon="", title="")
 	let channelName = document.createElement("input");
 	channelName.name = "channelName[]";
 	channelName.value = name;
+	showOnly(channelName);
 	channelNameLabel.appendChild(channelName);
 	channelWrap.appendChild(channelNameLabel);
 
@@ -692,7 +710,7 @@ function hideSections()
 	}
 }
 
-let navTabs = document.querySelectorAll("nav a");
+let navTabs = document.querySelectorAll("nav a[href^='#']");
 for(let tab of navTabs)
 {
 	tab.addEventListener("click", navClick);
@@ -852,15 +870,17 @@ function refreshPresetList() {
                 return;
             }
 
+            // names may come from an uploaded file
+            const escape = (text) => { const node = document.createElement("div"); node.textContent = text; return node.innerHTML.replace(/"/g, "&quot;"); };
             listContainer.innerHTML = presets.map(p => {
                 const date = new Date(p.lastChanged);
                 const dateString = date.toLocaleDateString() + ', ' + 
                                  date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                 return `
-                    <div class="preset-item" data-id="${p.uuid}">
+                    <div class="preset-item" data-id="${escape(p.uuid)}">
                         <div class="preset-info">
-                            <span class="name">${p.name}</span>
+                            <span class="name">${escape(p.name)}</span>
                             <span class="date">${dateString}</span>
                         </div>
                         <div class="preset-actions">

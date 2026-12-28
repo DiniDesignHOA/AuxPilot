@@ -1,0 +1,129 @@
+/* from entwurf/Main.dc.html. The strips themselves are the ones of the tablet, see web/app/faders.css */
+#app.wide #menu, #app.wide #notices { display: none; }
+#app.wide > main { height: 100vh; height: 100dvh; padding: 0; overflow: auto; }
+#app.wide #page { height: 100%; }
+
+.allMixes { min-height: 100%; height: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+
+.allMixes > header
+{
+	flex: none;
+	min-height: 68px;
+	padding: 8px max(20px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+	background: var(--surface);
+	color: var(--text-muted);
+}
+
+.allMixes h1 { flex: 1 1 160px; min-width: 0; font-size: 24px; line-height: 28px; color: var(--text); overflow-wrap: anywhere; }
+.allMixes .example { padding: 2px 8px; border-radius: 4px; background: #1C8A4A; color: #fff; font-size: 14px; }
+.allMixes .snapshot { max-width: 260px; overflow-wrap: anywhere; }
+.allMixes .desk { display: flex; align-items: center; gap: 8px; }
+.allMixes .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #E3AC62; }
+.allMixes .desk.ready .dot { background: #7CC48D; }
+.allMixes .desk:is(.missing, .unset) .dot { background: #F2909D; }
+.allMixes header .control { color: var(--text); }
+.allMixes header .control[aria-pressed="true"] { color: var(--on-color); }
+.allMixes .viewOnly { flex: none; padding: 8px 20px; background: #2A2620; }
+.allMixes .viewOnly a { font-weight: 700; }
+
+.allMixes .body { flex: 1; min-height: 420px; display: flex; }
+
+.mixButtons
+{
+	flex: none;
+	width: 172px;
+	padding: 16px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	overflow-y: auto;
+	background: #17191D;
+}
+
+.mixButtons a
+{
+	flex: 0 1 56px;
+	min-height: 44px;
+	padding: 2px 12px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border-radius: var(--radius);
+	background: #23272C;
+	color: var(--text);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.mixButtons .colour { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--mix-color); }
+.mixButtons .texts { min-width: 0; }
+.mixButtons .texts span { display: block; line-height: 18px; overflow-wrap: anywhere; }
+.mixButtons .info { font-size: 13px; line-height: 15px; font-weight: 400; color: var(--text-muted); }
+.mixButtons .info:empty { display: none; }
+.mixButtons .closed .name { color: var(--text-muted); }
+.mixButtons .closed .colour { opacity: .5; }
+.mixButtons a[aria-current="true"] { background: var(--mix-color); color: var(--on-color); }
+.mixButtons a[aria-current="true"] :is(.name, .info) { color: var(--on-color); }
+.mixButtons a[aria-current="true"] .colour { background: var(--on-color); }
+
+.stripArea { position: relative; flex: 1; min-width: 0; padding: 16px; display: flex; }
+.stripArea #faders { gap: 4px; }
+.stripArea .fader { overflow: hidden; border-radius: var(--radius); background: #1F2327; }
+.stripArea .fader .value { background: none; height: 40px; line-height: 40px; font-size: 18px; }
+.stripArea .fader .panBar { order: 1; }
+.stripArea .fader .panChoice { order: 2; }
+
+/* a neutral line below the knob */
+.stripArea .fader .fill { display: block; left: 65%; bottom: -10px; width: 6px; height: calc(var(--position) + 10px); margin-left: -3px; border-radius: 4px; background: #8C949C; }
+.stripArea .fader .limit { left: 65%; right: 2px; bottom: var(--at); height: 3px; margin: 0 0 -1px 3px; border-radius: 2px; background: #E3AC62; }
+
+.panChoice { flex: none; padding: 0 4px 6px; display: flex; gap: 2px; }
+.panChoice button { flex: 1; min-width: 0; height: 44px; padding: 0; border-radius: 4px; background: var(--control); font-size: 15px; font-weight: 700; }
+.panChoice button[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+.panChoice button:disabled:not([aria-pressed="true"]) { background: var(--surface); color: #7F8891; cursor: default; }
+.panChoice button:disabled { cursor: default; }
+
+/* the musician doesn't see this channel */
+.stripArea .fader.notVisible :is(.symbol, .name) { background: #3A4149; color: var(--text); }
+.stripArea .fader.notVisible .symbol { box-shadow: inset 0 4px var(--channel-color); }
+.stripArea .fader.notVisible .symbol img { filter: invert(1); opacity: .8; }
+
+.waiting { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; background: rgba(18, 20, 23, .92); text-align: center; }
+.waiting h2 { font-size: 32px; line-height: 38px; }
+.waiting p { max-width: 460px; }
+
+.allMixes > footer
+{
+	flex: none;
+	min-height: 68px;
+	padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 188px;
+	display: flex;
+	align-items: center;
+	gap: 8px 20px;
+	background: var(--surface);
+}
+
+.allMixes .tabs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.allMixes .tabs .control { flex: 0 1 auto; min-width: min(132px, 100%); }
+.legend { flex: 0 1 auto; display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 14px; line-height: 18px; }
+.legend::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 3px; background: #3A4149; box-shadow: inset 0 4px #C5CCD2; }
+
+@media (max-width: 1100px)
+{
+	.allMixes .tabs .control { min-width: 0; padding: 0 12px; }
+	.stripArea { padding: 12px 16px; }
+	.panChoice { padding: 0 2px 4px; gap: 1px; }
+}
+
+@media (max-width: 819px)
+{
+	.allMixes .body { flex-direction: column; }
+	.mixButtons { width: auto; padding: 8px 12px; flex-direction: row; overflow-x: auto; }
+	.mixButtons a { flex: none; max-width: 180px; }
+	.allMixes > footer { padding-left: 12px; flex-wrap: wrap; }
+	.stripArea { min-height: 420px; padding: 8px 12px; }
+}

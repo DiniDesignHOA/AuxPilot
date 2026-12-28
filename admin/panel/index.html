@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>AuxPilot Admin</title>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<meta name="version" content="">
+		<meta name="theme-color" content="#1B1E22">
+		<link rel="stylesheet" href="/app/base.css">
+		<link rel="stylesheet" href="/app/faders.css">
+		<link rel="stylesheet" href="/admin/panel/panel.css">
+		<link rel="stylesheet" href="/admin/panel/allMixes.css">
+		<link rel="icon" href="/images/auxpilot.svg" type="image/svg+xml" />
+		<link rel="modulepreload" href="/app/alive.js">
+		<link rel="modulepreload" href="/app/colour.js">
+		<link rel="modulepreload" href="/app/connection.js">
+		<link rel="modulepreload" href="/app/dialog.js">
+		<link rel="modulepreload" href="/app/drag.js">
+		<link rel="modulepreload" href="/app/element.js">
+		<link rel="modulepreload" href="/app/faders.js">
+		<link rel="modulepreload" href="/app/fitText.js">
+		<link rel="modulepreload" href="/app/frame.js">
+		<link rel="modulepreload" href="/app/memory.js">
+		<link rel="modulepreload" href="/app/model.js">
+		<link rel="modulepreload" href="/app/pages.js">
+		<link rel="modulepreload" href="/app/scale.js">
+		<link rel="modulepreload" href="/app/suggest.js">
+		<link rel="modulepreload" href="/app/texts.js">
+		<link rel="modulepreload" href="/app/toast.js">
+		<link rel="modulepreload" href="/app/version.js">
+		<link rel="modulepreload" href="/admin/panel/allMixes.js">
+		<link rel="modulepreload" href="/admin/panel/arrange.js">
+		<link rel="modulepreload" href="/admin/panel/channels.js">
+		<link rel="modulepreload" href="/admin/panel/channelForm.js">
+		<link rel="modulepreload" href="/admin/panel/fields.js">
+		<link rel="modulepreload" href="/admin/panel/language.js">
+		<link rel="modulepreload" href="/admin/panel/mixes.js">
+		<link rel="modulepreload" href="/admin/panel/mixForm.js">
+		<link rel="modulepreload" href="/admin/panel/channelPicker.js">
+		<link rel="modulepreload" href="/admin/panel/overview.js">
+		<link rel="modulepreload" href="/admin/panel/presets.js">
+		<link rel="modulepreload" href="/admin/panel/server.js">
+		<link rel="modulepreload" href="/admin/panel/settings.js">
+		<link rel="modulepreload" href="/admin/panel/stripParts.js">
+	</head>
+	<body>
+		<svg hidden>
+			<symbol id="logo" viewBox="0 0 48 48"><path d="M3 45L20 3h8l17 42h-7.5L24 11L10.5 45z" fill="currentColor"/><rect x="4" y="24" width="40" height="13" fill="currentColor"/><rect x="4" y="29" width="40" height="3" style="fill: var(--logo-slot)"/></symbol>
+		</svg>
+		<div id="app">
+		<nav id="menu" aria-label="Admin">
+			<div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AuxPilot</div>
+			<a href="#overview" data-text="panel.menu.overview"></a>
+			<a href="#all-mixes" data-text="panel.menu.allMixes"></a>
+			<a href="#mixes" data-text="panel.menu.mixes"></a>
+			<a href="#channels" data-text="panel.menu.channels"></a>
+			<a href="#presets" data-text="panel.menu.presets"></a>
+			<a href="#settings" data-text="panel.menu.settings"></a>
+			<div id="deskState" role="status"><span class="dot"></span><span class="text" data-text="app.connection.connecting"></span></div>
+		</nav>
+		<main>
+			<div id="notices"></div>
+			<div id="page"></div>
+			<div id="lost" role="alert" hidden>
+				<h1></h1>
+				<p></p>
+				<button data-text="app.mix.reload"></button>
+			</div>
+		</main>
+		</div>
+		<div id="dialogs"></div>
+		<div id="toast" role="status" hidden></div>
+		<script type="application/json" id="texts" data-parts="all"></script>
+		<script type="module" src="/admin/panel/main.js"></script>
+	</body>
+</html>
