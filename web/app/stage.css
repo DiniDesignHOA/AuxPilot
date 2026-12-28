@@ -1,0 +1,148 @@
+#stage
+{
+	--tray: 66px;
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+#stage .tray
+{
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--tray);
+	background: #2A2224;
+	color: #F2B3BB;
+	font-size: 14px;
+	line-height: 18px;
+	text-align: center;
+}
+
+#stage .line { position: absolute; background: #343A41; }
+#stage .minus10 { left: 0; right: 0; top: var(--minus10); height: 1px; }
+#stage .zero { left: 0; right: 0; top: var(--zero); height: 2px; background: #59626B; }
+#stage .centre { left: 50%; top: var(--tray); bottom: 0; width: 1px; }
+
+#stage .note { position: absolute; color: var(--text-muted); font-size: 15px; line-height: 18px; }
+#stage .zeroLabel { left: 10px; top: calc(var(--zero) + 5px); font-size: 13px; }
+#stage .left { left: 10px; bottom: 12px; }
+#stage .right { right: 10px; bottom: 12px; }
+#stage.mono .right, #stage.mono .centre { display: none; }
+#stage .unknownChannels { left: 10px; right: 10px; top: calc(var(--tray) + 6px); font-size: 14px; }
+
+#stage .you
+{
+	position: absolute;
+	left: calc(50% - 36px);
+	bottom: 12px;
+	width: 72px;
+	height: 56px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 36px 36px 6px 6px;
+	background: var(--mix-color);
+	color: var(--on-color);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+/* the z-index of the tiles stays among them */
+#stage .tiles { position: absolute; inset: 0; isolation: isolate; }
+
+.tile
+{
+	position: absolute;
+	padding: 0 3px;
+	transform: translate(-50%, -50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--channel-color);
+	color: var(--on-color);
+	font-weight: 700;
+	box-shadow: 0 0 0 1px var(--surface);
+	cursor: grab;
+	touch-action: none;
+	transition: left .15s, top .15s;
+	contain: layout style;
+}
+
+/* many small steps are smooth by themselves, starting the transition again and again would only fall behind */
+.tile.streaming { transition: none; }
+.tile.held { transition: left .15s; cursor: grabbing; }
+.tile.held:not(.pulledOut) { transition: none; }
+.tile.wide { padding: 0 8px; box-shadow: inset 6px 0 rgba(0, 0, 0, .45), inset -6px 0 rgba(0, 0, 0, .45), 0 0 0 1px var(--surface); }
+.tile.selected { box-shadow: 0 0 0 3px #fff; }
+.tile.wide.selected { box-shadow: inset 6px 0 rgba(0, 0, 0, .45), inset -6px 0 rgba(0, 0, 0, .45), 0 0 0 3px #fff; }
+
+.tile .name
+{
+	width: 100%;
+	max-height: 100%;
+	/* room for letters like g below the line */
+	padding-bottom: 4px;
+	margin-bottom: -4px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.tile .sendOff { display: none; }
+.tile.off { flex-direction: column; justify-content: space-between; padding-bottom: 2px; }
+.tile.off .name { flex: 0 1 auto; margin: auto 0; padding: 0; min-height: 0; }
+.tile.off .sendOff { flex: none; display: block; width: 100%; font-size: 11px; line-height: 13px; pointer-events: none; }
+
+.tile .badge
+{
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	min-width: 24px;
+	height: 24px;
+	border-radius: 12px;
+	background: var(--background);
+	box-shadow: 0 0 0 1px var(--text);
+	color: var(--text);
+	font-size: 14px;
+	line-height: 24px;
+	pointer-events: none;
+}
+
+#stage .fixedHint { right: 10px; top: calc(var(--tray) + 6px); }
+
+.phone #stage { margin: 8px 16px; }
+.phone.landscape #stage { margin: 0; }
+.tablet #stage { border-radius: 0; background: #16191D; }
+.tablet[data-view="both"]:not(.stacked) #stage { flex: 0 0 358px; }
+
+/* left and right of the selected stereo channel */
+.spreadLine, .spreadMarks { position: absolute; pointer-events: none; transition: left .15s, top .15s, width .15s; }
+.spreadLine.held, .spreadMarks.held { transition: none; }
+.spreadLine { height: 4px; margin-top: -2px; background: var(--channel-color); }
+
+.spreadMarks span
+{
+	position: absolute;
+	left: -12px;
+	top: -12px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--channel-color);
+	color: var(--on-color);
+	font-size: 14px;
+	line-height: 24px;
+	font-weight: 700;
+	text-align: center;
+}
+
+.spreadMarks span + span { left: auto; right: -12px; }
+
+@media (prefers-reduced-motion: reduce)
+{
+	.tile, .tile.held, .spreadLine, .spreadMarks { transition: none; }
+}

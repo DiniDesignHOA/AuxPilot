@@ -1,37 +1,148 @@
 <!DOCTYPE html>
-<html manifest="/manifest.appcache" lang="en">
+<html lang="en">
 	<head>
-		<title>OSC Web Mixer</title>
+		<title>AuxPilot</title>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<meta name="version" content="">
+		<meta name="theme-color" content="#121417">
 		<meta name="apple-mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="Web Mixer">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="AuxPilot">
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-		<link rel="stylesheet" href="mixer.min.css">
-		<link rel="shortcut icon" href="/images/favicon.ico" type="image/x-icon" />
-		<link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-		<link rel="apple-touch-icon" sizes="57x57" href="/images/apple-touch-icon-57x57.png" />
-		<link rel="apple-touch-icon" sizes="72x72" href="/images/apple-touch-icon-72x72.png" />
-		<link rel="apple-touch-icon" sizes="76x76" href="/images/apple-touch-icon-76x76.png" />
-		<link rel="apple-touch-icon" sizes="114x114" href="/images/apple-touch-icon-114x114.png" />
-		<link rel="apple-touch-icon" sizes="120x120" href="/images/apple-touch-icon-120x120.png" />
-		<link rel="apple-touch-icon" sizes="144x144" href="/images/apple-touch-icon-144x144.png" />
-		<link rel="apple-touch-icon" sizes="152x152" href="/images/apple-touch-icon-152x152.png" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180x180.png" />
-		<link rel="apple-touch-startup-image" href="/images/apple-touch-icon.png">
+		<link rel="stylesheet" href="/app/base.css">
+		<link rel="stylesheet" href="/app/picker.css">
+		<link rel="stylesheet" href="/app/mix.css">
+		<link rel="stylesheet" href="/app/faders.css">
+		<link rel="stylesheet" href="/app/stage.css">
+		<link rel="icon" href="/images/auxpilot.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/images/auxpilot-180.png" />
 		<link rel="manifest" href="/manifest.json">
+		<link rel="modulepreload" href="/app/alive.js">
+		<link rel="modulepreload" href="/app/autoReload.js">
+		<link rel="modulepreload" href="/app/colour.js">
+		<link rel="modulepreload" href="/app/connection.js">
+		<link rel="modulepreload" href="/app/dialog.js">
+		<link rel="modulepreload" href="/app/drag.js">
+		<link rel="modulepreload" href="/app/element.js">
+		<link rel="modulepreload" href="/app/faders.js">
+		<link rel="modulepreload" href="/app/fitText.js">
+		<link rel="modulepreload" href="/app/frame.js">
+		<link rel="modulepreload" href="/app/fullScreen.js">
+		<link rel="modulepreload" href="/app/layout.js">
+		<link rel="modulepreload" href="/app/memory.js">
+		<link rel="modulepreload" href="/app/mix.js">
+		<link rel="modulepreload" href="/app/model.js">
+		<link rel="modulepreload" href="/app/pages.js">
+		<link rel="modulepreload" href="/app/panButtons.js">
+		<link rel="modulepreload" href="/app/picker.js">
+		<link rel="modulepreload" href="/app/pullGuard.js">
+		<link rel="modulepreload" href="/app/scale.js">
+		<link rel="modulepreload" href="/app/screenHint.js">
+		<link rel="modulepreload" href="/app/stack.js">
+		<link rel="modulepreload" href="/app/stage.js">
+		<link rel="modulepreload" href="/app/stageLayout.js">
+		<link rel="modulepreload" href="/app/suggest.js">
+		<link rel="modulepreload" href="/app/texts.js">
+		<link rel="modulepreload" href="/app/timeline.js">
+		<link rel="modulepreload" href="/app/toast.js">
+		<link rel="modulepreload" href="/app/version.js">
 	</head>
-	<body class="disconnected">
-		<div id="mix">
-			<div><label><input id="panning" type="checkbox" /><span>PAN</span></label></div>
-			<label class="selectLabel"><img src="" width="22" height="22" class="icon" /><span></span><select id="aux"></select></label>
-			<div></div>
+	<body>
+		<svg hidden>
+			<symbol id="logo" viewBox="0 0 48 48"><path d="M3 45L20 3h8l17 42h-7.5L24 11L10.5 45z" fill="currentColor"/><rect x="4" y="24" width="40" height="13" fill="currentColor"/><rect x="4" y="29" width="40" height="3" style="fill: var(--logo-slot)"/></symbol>
+			<symbol id="lockIcon" viewBox="0 0 20 20"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="3.5" y="9" width="13" height="9" rx="2" fill="currentColor"/></symbol>
+			<symbol id="unlockIcon" viewBox="0 0 20 20"><path d="M6 9V5.5a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="11" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+			<symbol id="reloadIcon" viewBox="0 0 20 20"><path d="M15.8 12.5A6.5 6.5 0 1 1 15 6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 2v6h-6z" fill="currentColor"/></symbol>
+		</svg>
+		<div id="app" inert>
+			<main id="picker" hidden>
+				<div class="top">
+					<div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AuxPilot</div>
+					<h1 data-text="app.picker.title"></h1>
+				</div>
+				<div id="mixes"></div>
+				<p id="noMixes" hidden data-text="app.picker.noMixes"></p>
+				<button id="fullScreen" hidden data-text="app.fullScreen.start"></button>
+				<aside id="installHint" hidden>
+					<div>
+						<h2 data-text="app.install.title"></h2>
+						<p data-text="app.install.text"></p>
+					</div>
+					<button id="closeInstallHint" data-label="app.install.close">✕</button>
+				</aside>
+			</main>
+			<main id="mix" hidden>
+				<header>
+					<svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+					<div class="title">
+						<h1 id="mixName"></h1>
+						<p id="snapshot" hidden></p>
+					</div>
+					<div id="exampleMeters" hidden data-text="app.mix.exampleMeters"></div>
+					<button id="changeMix" data-text="app.mix.change"></button>
+					<button id="lock" data-text="app.mix.lock"></button>
+				</header>
+				<div id="viewSwitch">
+					<button id="showFaders" data-text="app.mix.faders"></button>
+					<button id="showStage" data-text="app.mix.stage"></button>
+					<button id="showBoth" data-text="app.mix.both"></button>
+				</div>
+				<div id="content">
+					<div id="faders"></div>
+					<div id="stage" hidden>
+						<div class="tray" data-text="app.off"></div>
+						<div class="line minus10"></div>
+						<div class="line zero"></div>
+						<div class="line centre"></div>
+						<div class="note zeroLabel">0 dB</div>
+						<div class="note left"></div>
+						<div class="note right" data-text="app.mix.right"></div>
+						<div class="you" data-text="app.mix.you"></div>
+						<div class="note fixedHint"><svg><use href="#lockIcon"/></svg><span data-text="app.mix.panFixed"></span></div>
+						<div class="note unknownChannels" hidden></div>
+						<div class="spreadLine" hidden></div>
+						<div class="tiles"></div>
+						<div class="spreadMarks" hidden><span>L</span><span>R</span></div>
+					</div>
+				</div>
+				<p id="noChannels" hidden data-text="app.mix.noChannels"></p>
+				<footer>
+					<div id="pager">
+						<button id="previousPage" class="turn" data-label="app.mix.previous">‹</button>
+						<div id="pageName"></div>
+						<button id="nextPage" class="turn" data-label="app.mix.next">›</button>
+						<button id="more"></button>
+					</div>
+					<div id="controls">
+						<div class="channel">
+							<div id="selectedName"></div>
+							<div id="selectedValue"></div>
+							<div class="fixedHint"><svg><use href="#lockIcon"/></svg><span data-text="app.mix.panFixed"></span></div>
+						</div>
+						<div id="levelButtons">
+							<button id="quieter" data-label="app.mix.quieter">−</button>
+							<button id="louder" data-label="app.mix.louder">+</button>
+						</div>
+						<div id="panButtons">
+							<button id="fixPan" data-label="app.mix.fixPan"><svg class="open"><use href="#unlockIcon"/></svg><svg class="closed"><use href="#lockIcon"/></svg><span id="fixPanLabel"></span></button>
+						</div>
+						<button id="reload" data-label="app.mix.reload"><svg><use href="#reloadIcon"/></svg><span data-text="app.mix.reload"></span></button>
+					</div>
+					<nav id="groups" data-label="app.mix.groups"></nav>
+				</footer>
+			</main>
 		</div>
-		<div id="snapshot"></div>
-		<div id="channelsWrap"><div id="channels"></div></div>
-		<div id="overlay" class="fullscreen"></div>
-		<div id="loader"></div>
-		<div id="auxiliaries" class="fullscreen"></div>
-		<script src="mixer.min.js"></script>
+		<div id="dialogs"></div>
+		<div id="toast" role="status" hidden></div>
+		<div id="offline" role="alert">
+			<h1 data-text="app.connection.connecting"></h1>
+			<p id="offlineText" data-text="app.connection.text"></p>
+			<p id="versionText" hidden data-text="app.connection.version"></p>
+			<p id="unreachable" hidden data-text="app.connection.unreachable"></p>
+			<button id="reloadOffline" hidden data-text="app.mix.reload"></button>
+		</div>
+		<script type="application/json" id="texts" data-parts="app"></script>
+		<script type="module" src="/app/main.js"></script>
 	</body>
 </html>

@@ -1,0 +1,418 @@
+#mix
+{
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+}
+
+#mix header
+{
+	flex: none;
+	padding: max(20px, env(safe-area-inset-top)) 16px 16px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--mix-color);
+	color: var(--on-color);
+}
+
+#mix header .title
+{
+	flex: 1;
+	min-width: 0;
+	min-height: 48px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+#mix header .title > *
+{
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* room for letters like g below the line, without needing more space */
+#mixName, #selectedName
+{
+	padding-bottom: 5px;
+	margin-bottom: -5px;
+}
+
+#mixName
+{
+	font-size: 28px;
+	line-height: 32px;
+	font-weight: 700;
+}
+
+#snapshot
+{
+	font-size: 14px;
+	line-height: 18px;
+	font-weight: 700;
+}
+
+#mix header button
+{
+	flex: none;
+	height: 48px;
+	padding: 0 14px;
+	background: transparent;
+	box-shadow: inset 0 0 0 2px var(--on-color);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+#mix header button:disabled { opacity: .4; cursor: default; }
+#mix header #lock { background: var(--on-color); color: var(--text); }
+
+#viewSwitch
+{
+	flex: none;
+	display: flex;
+	gap: 8px;
+}
+
+#mix #viewSwitch button
+{
+	flex: 1;
+	height: 44px;
+	background: var(--control);
+	color: var(--text);
+	box-shadow: none;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+#mix #viewSwitch button[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+
+#exampleMeters
+{
+	flex: none;
+	padding: 4px 10px;
+	border-radius: 4px;
+	background: #245C45;
+	color: var(--text);
+	font-size: 14px;
+	line-height: 18px;
+	font-weight: 700;
+}
+
+#content
+{
+	flex: 1;
+	min-height: 0;
+	display: flex;
+}
+
+#mix.empty :is(#viewSwitch, #content, #controls) { display: none; }
+#mix.locked :is(#content, #controls) { opacity: .4; }
+#mix.locked :is(.fader, .tile, #levelButtons button) { cursor: default; }
+
+#noChannels
+{
+	margin: auto;
+	padding: 24px;
+	font-size: 18px;
+	line-height: 26px;
+	text-align: center;
+	color: var(--text-muted);
+}
+
+footer { flex: none; background: var(--surface); }
+
+#controls
+{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#controls .channel { flex: 1; min-width: 0; }
+
+#selectedName
+{
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 16px;
+	line-height: 20px;
+	font-weight: 700;
+}
+
+#selectedValue
+{
+	font-size: 14px;
+	line-height: 18px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+#levelButtons { flex: none; display: flex; gap: 8px; }
+
+#levelButtons button
+{
+	width: 60px;
+	height: 46px;
+	padding: 0;
+	background: var(--control);
+	font-size: 26px;
+	font-weight: 700;
+}
+
+#panButtons { flex: none; display: flex; gap: 6px; }
+
+#panButtons button
+{
+	flex: 1;
+	min-width: 60px;
+	height: 44px;
+	padding: 0;
+	background: var(--control);
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+#panButtons button[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+#panButtons button:disabled { background: var(--surface); color: #7F8891; cursor: default; }
+
+#panButtons #fixPan
+{
+	flex: 2 1 116px;
+	padding: 0 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font-size: 14px;
+	line-height: 16px;
+	white-space: normal;
+	text-align: left;
+}
+
+/* stands out, also next to the other buttons and while everything is locked */
+#panButtons #fixPan[aria-pressed="true"], #panButtons #fixPan[aria-pressed="true"]:disabled { background: #E3AC62; color: var(--on-color); }
+
+#fixPan svg { flex: none; width: 20px; height: 20px; }
+#mix:not(.panFixed) #fixPan .closed, #mix.panFixed #fixPan .open { display: none; }
+
+.fixedHint { white-space: nowrap; }
+.fixedHint svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+:is(#stage, #controls) .fixedHint { color: #E3AC62; font-size: 13px; line-height: 18px; font-weight: 700; }
+#mix:not(.panFixed) .fixedHint { display: none; }
+
+#pager { display: none; }
+
+#groups { display: grid; gap: 6px; }
+
+#groups button
+{
+	min-width: 0;
+	height: 44px;
+	padding: 0 4px;
+	background: var(--control);
+	font-size: 15px;
+	line-height: 17px;
+	font-weight: 700;
+}
+
+#groups button[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+
+#reload { display: flex; align-items: center; justify-content: center; }
+#reload:disabled { opacity: .4; cursor: default; }
+#reload svg { flex: none; width: 20px; height: 20px; }
+
+/* phone */
+.phone:not(.more) :is(#controls, #groups) { display: none; }
+.phone #controls { gap: 6px; }
+.phone #groups { grid-template-columns: repeat(3, 1fr); }
+.phone #reload { flex: none; min-width: 44px; height: 44px; gap: 6px; padding: 0; background: var(--control); font-size: 15px; font-weight: 700; }
+.phone:not(.landscape) #reload span { display: none; }
+.phone.landscape #reload { padding: 0 12px; }
+.phone :is(#levelButtons, #controls .fixedHint) { display: none; }
+.phone #controls .channel { flex: 0 1 104px; }
+.phone #panButtons { flex: 1; }
+.phone #selectedValue { white-space: normal; }
+
+/* the panorama can always be fixed on the stage, and it is always visible that it is */
+#mix.phone:not(.more, .panFixed, [data-view="stage"]) #fixPan { display: none; }
+.phone #fixPanLabel { display: none; }
+#mix.phone #fixPan { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--control); }
+#mix.phone #fixPan[aria-pressed="true"] { background: #E3AC62; color: var(--on-color); }
+#mix.phone.locked #fixPan { opacity: .4; }
+
+.phone #pager { display: flex; align-items: center; gap: 4px; }
+.phone #pageName
+{
+	flex: 1;
+	min-width: 0;
+	height: 44px;
+	align-content: center;
+	overflow: hidden;
+	text-align: center;
+	font-weight: 700;
+}
+
+#mix.phone #pager button { flex: none; height: 44px; padding: 0; background: var(--control); font-size: 15px; font-weight: 700; }
+#mix.phone #pager .turn { width: 48px; font-size: 22px; }
+#mix.phone #more { width: 84px; }
+
+/* very narrow */
+@media (max-width: 340px)
+{
+	.phone #panButtons button { min-width: 48px; font-size: 14px; }
+}
+
+/* upright */
+#mix.phone:not(.landscape) header { padding: calc(4px + env(safe-area-inset-top)) 8px 4px 14px; gap: 4px; }
+#mix.phone:not(.landscape) header .title { min-height: 44px; }
+.phone #mixName { font-size: 22px; line-height: 24px; }
+.phone #snapshot { line-height: 16px; }
+#mix.phone:not(.landscape) header button { height: 44px; padding: 0 12px; font-size: 15px; box-shadow: none; }
+#mix.phone:not(.landscape) header #lock:not([aria-pressed="true"]) { background: transparent; color: inherit; }
+.phone:not(.landscape) #viewSwitch { padding: 8px 16px 0; }
+.phone:not(.landscape) footer
+{
+	padding: 6px 16px max(8px, env(safe-area-inset-bottom));
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.phone:not(.landscape) #fixPan { margin-left: 4px; }
+.phone:not(.landscape) #more { margin-left: 4px; }
+
+.phone:not(.landscape) header .logo { width: 30px; height: 30px; margin-right: 6px; --logo-slot: var(--mix-color); }
+
+/* on its side: everything but faders and stage is in a column on the left */
+#app > #mix.phone.landscape
+{
+	display: grid;
+	grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr);
+	column-gap: 8px;
+	padding-right: max(8px, env(safe-area-inset-right));
+}
+
+#mix.phone.landscape header
+{
+	grid-row: 1 / 3;
+	width: calc(100px + max(8px, env(safe-area-inset-left)));
+	min-height: 0;
+	padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 2px;
+	background: var(--surface);
+	color: var(--text);
+}
+
+#mix.phone.landscape header .logo { display: none; }
+#mix.phone.landscape header .title { flex: none; min-height: 0; border-radius: var(--radius); background: var(--mix-color); color: var(--on-color); text-align: center; }
+.phone.landscape #mixName { height: 34px; padding: 0; margin: 0; align-content: center; white-space: normal; }
+.phone.landscape #snapshot { display: none; }
+#mix.phone.landscape header button { width: 100%; height: 44px; padding: 0; background: var(--control); color: var(--text); box-shadow: none; font-size: 14px; }
+#mix.phone.landscape #viewSwitch { gap: 4px; }
+/* one button that shows the other view */
+#mix.phone.landscape #viewSwitch button:not(#fixPan) { flex: 1; width: auto; min-width: 0; background: var(--text); color: var(--on-color); font-size: 14px; }
+#mix.phone.landscape #viewSwitch button:not(#fixPan)[aria-pressed="true"] { display: none; }
+#mix.phone.landscape #pager { display: grid; grid-template-columns: 1fr 1fr; }
+.phone.landscape #pageName { grid-column: 1 / 3; order: -1; height: 30px; }
+#mix.phone.landscape #pager .turn { width: auto; font-size: 22px; }
+#mix.phone.landscape #more { grid-column: 1 / 3; width: auto; }
+#mix.phone.landscape header #lock { order: 1; background: var(--control); }
+#mix.phone.landscape header #lock[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+#mix.phone.landscape header #changeMix { order: 2; }
+.phone.landscape #content { padding: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom)); }
+.phone.landscape.more:not(.replaced) #content { padding-bottom: 6px; }
+.phone.landscape footer { display: none; background: none; }
+.phone.landscape.more footer { padding-bottom: max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }
+.phone.landscape.more #groups { grid-template-columns: repeat(6, 1fr); }
+.phone.landscape #controls .channel { flex-basis: 150px; }
+
+/* too low for faders and buttons at the same time */
+.phone.replaced.more #content { display: none; }
+.phone.landscape.replaced.more footer { grid-row: 1 / 3; grid-column: 2; padding-top: 8px; justify-content: center; }
+.phone.landscape.replaced.more #groups { grid-template-columns: repeat(4, 1fr); }
+#mix footer #changeMix { flex: none; height: 44px; background: var(--control); font-size: 15px; font-weight: 700; }
+
+/* tablet */
+#mix.tablet header
+{
+	padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+	flex-wrap: wrap;
+	gap: 10px;
+	background: #1A1D21;
+	color: var(--text);
+}
+
+#mix.tablet header::before
+{
+	content: "";
+	flex: none;
+	width: 14px;
+	height: 44px;
+	border-radius: 3px;
+	background: var(--mix-color);
+}
+
+#mix.tablet header .logo { order: -1; width: 38px; height: 38px; --logo-slot: #1A1D21; }
+#mix.tablet header .title { min-width: 120px; min-height: 44px; }
+.tablet #mixName { font-size: 26px; line-height: 28px; }
+#mix.tablet header button { height: 44px; border-radius: 4px; }
+#mix.tablet header > button, #mix.tablet header > #lock { background: var(--control); box-shadow: none; }
+#mix.tablet header > #lock[aria-pressed="true"] { background: var(--text); color: var(--on-color); }
+.tablet #reload span { display: none; }
+#mix.tablet header #reload { width: 44px; padding: 0; }
+.tablet #viewSwitch { gap: 2px; margin-right: 10px; }
+#mix.tablet #viewSwitch button { min-width: 88px; }
+
+.tablet #content { gap: 2px; background: #050607; }
+.tablet.stacked #content { flex-direction: column; }
+
+/* half and half, but in a low window the faders keep more of the height */
+.tablet.stacked #faders { min-height: min(470px, 58%); }
+
+.tablet footer
+{
+	padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+	display: flex;
+	flex-wrap: wrap-reverse;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 24px;
+	background: #1A1D21;
+}
+
+.tablet #levelButtons, .tablet #controls .fixedHint { display: none; }
+.tablet #controls { order: 2; flex: 0 1 auto; margin-left: auto; }
+.tablet #controls .channel { flex: 0 0 auto; width: 150px; }
+.tablet #selectedName { font-size: 18px; line-height: 22px; }
+.tablet #selectedValue { font-size: 15px; line-height: 20px; }
+#mix.tablet #panButtons button { flex: none; width: 86px; height: 48px; border-radius: 4px; }
+#mix.tablet #panButtons #fixPan { width: 178px; font-size: 16px; }
+.tablet #groups { display: flex; flex-wrap: wrap; gap: 2px; }
+.tablet #groups button { min-width: 92px; height: 48px; padding: 0 12px; border-radius: 4px; font-size: 16px; }
+
+/* upright: the selected channel and the groups have a row of their own */
+.tablet:not(.landscape) #controls { flex: 1 0 100%; }
+.tablet:not(.landscape) #controls .channel { flex: 1; width: auto; }
+.tablet:not(.landscape) #groups
+{
+	flex: 1;
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 200px));
+}
+.tablet:not(.landscape) #groups button { min-width: 0; padding: 0 6px; line-height: 19px; }
+
+/* a small tablet upright: everything stays in one line */
+@media (max-width: 860px)
+{
+	#mix.tablet header { gap: 6px; }
+	#mix.tablet header button { padding: 0 9px; }
+	#mix.tablet #viewSwitch { margin-right: 0; }
+	#mix.tablet #viewSwitch button { min-width: 64px; }
+	.tablet #exampleMeters { padding: 4px 6px; font-size: 12px; }
+}

@@ -1,0 +1,236 @@
+#faders
+{
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: grid;
+}
+
+.fader
+{
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	cursor: grab;
+}
+
+.fader :is(.symbol, .name)
+{
+	min-width: 0;
+	overflow: hidden;
+}
+
+.fader .name { font-weight: 700; }
+/* in the place of the symbol, in all kinds of faders */
+.fader .sendOff { flex: none; align-content: center; overflow: hidden; }
+#faders .fader.off .symbol { display: none; }
+.fader .symbol img { display: block; pointer-events: none; }
+
+.fader .value
+{
+	font-weight: 700;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* what moves inside doesn't concern the rest of the page */
+.fader .track { position: absolute; contain: layout style; }
+.fader .track > * { position: absolute; }
+.fader :is(.knob, .panKnob):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.fader.unknown { cursor: default; }
+.fader.unknown :is(.fill, .knob) { visibility: hidden; }
+
+/* upright phone: horizontal rows. All pages have the same height of rows */
+.horizontal #faders
+{
+	padding: 8px 16px;
+	grid-template-rows: repeat(var(--page-size), minmax(48px, 78px));
+	gap: 6px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.horizontal .fader
+{
+	display: grid;
+	grid-template: minmax(25px, 31px) minmax(23px, 1fr) / 50px minmax(0, 1fr) auto minmax(74px, auto);
+	column-gap: 12px;
+	padding-right: 14px;
+	border-radius: var(--radius);
+	background: #23272C;
+	touch-action: pan-y; /* up and down scrolls, only sideways moves the fader */
+}
+
+.horizontal .fader.selected { box-shadow: inset 0 0 0 2px var(--text); }
+
+.horizontal .fader .symbol
+{
+	grid-row: 1 / 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 2px 0 2px 2px;
+	border-radius: 4px 0 0 4px;
+	background: var(--channel-color);
+}
+
+.horizontal .fader .sendOff { grid-area: 1 / 1 / 3 / 2; margin: 2px 0 2px 2px; border-left: 6px solid var(--channel-color); border-radius: 4px 0 0 4px; }
+.horizontal .fader .symbol img { width: 32px; height: 32px; }
+.horizontal .fader .name { height: 100%; align-content: center; }
+.horizontal .fader .pan { min-width: 50px; align-self: center; text-align: right; font-size: 14px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.horizontal .fader .value { align-self: center; text-align: right; font-size: 18px; }
+.horizontal .fader .area { grid-area: 2 / 2 / 3 / 5; position: relative; }
+.horizontal .fader .meter { display: none; }
+.horizontal .fader .track { inset: 0 14px 6px; }
+
+.horizontal .fader :is(.groove, .fill) { top: 28%; bottom: 28%; left: -14px; border-radius: 3px; }
+.horizontal .fader .groove { right: -14px; background: #0B0C0E; }
+.horizontal .fader .fill { width: calc(var(--position) + 14px); background: var(--channel-color); }
+.horizontal .fader .zero { left: 63.1%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #C5CCD2; }
+
+.horizontal .fader .knob
+{
+	top: 0;
+	bottom: 0;
+	left: var(--position);
+	width: 28px;
+	margin-left: -14px;
+	border-radius: 4px;
+	background: var(--text);
+}
+
+/* tablet, and a phone on its side: vertical strips. A page that isn't full keeps the width of the strips */
+.vertical #faders
+{
+	grid-template-columns: repeat(var(--page-size), minmax(0, 1fr));
+	gap: 1px;
+}
+
+.vertical .fader
+{
+	display: flex;
+	flex-direction: column;
+	background: #16191D;
+	cursor: default;
+}
+
+.vertical .fader.selected::after
+{
+	content: "";
+	position: absolute;
+	inset: 0;
+	box-shadow: inset 0 0 0 2px var(--text);
+	pointer-events: none;
+}
+
+.vertical .fader :is(.symbol, .name) { flex: none; background: var(--channel-color); color: var(--on-color); }
+.vertical .fader .symbol { height: 33px; margin-bottom: -1px; padding-top: 4px; display: flex; justify-content: center; }
+.vertical .fader .sendOff { height: 32px; border-radius: 0; }
+.vertical .fader .symbol img { width: 28px; height: 28px; }
+
+.vertical .fader .name
+{
+	height: 34px;
+	padding: 0 3px;
+	text-align: center;
+	align-content: center;
+}
+
+.vertical .fader .pan { display: none; } /* the bar shows it */
+
+.panBar
+{
+	--pan: 50%;
+	position: relative;
+	flex: none;
+	height: 46px;
+	margin: 0 12px;
+	cursor: ew-resize;
+	touch-action: none;
+}
+
+.panBar::before { content: ""; position: absolute; inset: 20px 0; border-radius: 3px; background: #050607; }
+.panBar .centre { position: absolute; left: 50%; top: 14px; width: 2px; height: 18px; margin-left: -1px; background: #59626B; }
+.panBar .spread { display: none; position: absolute; left: var(--left); right: var(--right); top: 18px; height: 10px; border-radius: 3px; background: var(--channel-color); }
+.panBar.wide .spread { display: block; }
+.panBar .panKnob { position: absolute; left: var(--pan); top: 13px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--text); }
+.panBar.unknown :is(.panKnob, .spread) { visibility: hidden; }
+.panFixed .panBar { opacity: .5; cursor: default; }
+.panBar.mono { opacity: .25; cursor: default; }
+
+.vertical .fader .value
+{
+	flex: none;
+	height: 32px;
+	margin: 0 3px;
+	border-radius: 3px;
+	background: #050607;
+	font-size: 15px;
+	line-height: 32px;
+	text-align: center;
+}
+
+.vertical .fader .area
+{
+	flex: 1;
+	min-height: 0;
+	position: relative;
+	overflow: hidden;
+	cursor: grab;
+	touch-action: none;
+}
+
+.vertical .fader .track { inset: 28px 0 26px; }
+
+.vertical .fader .tick
+{
+	left: 1px;
+	right: 6%;
+	bottom: var(--at);
+	height: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	color: #DDE2E6;
+}
+
+.vertical .fader .tick span { width: 21px; text-align: right; }
+.vertical .fader .tick::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .28); }
+.vertical .fader .zeroTick { color: #fff; }
+.vertical .fader .zeroTick::after { height: 2px; background: #fff; }
+.vertical .fader :is(.zero, .fill) { display: none; }
+.vertical .fader .groove { left: 65%; top: -10px; bottom: -10px; width: 6px; margin-left: -3px; border-radius: 4px; background: #050607; }
+
+.vertical .fader .knob
+{
+	left: 65%;
+	bottom: var(--position);
+	width: 30px;
+	height: 40px;
+	margin: 0 0 -20px -15px;
+	border-radius: 4px;
+	background: linear-gradient(transparent 18px, #fff 18px, #fff 21px, transparent 21px),
+		linear-gradient(#8C949C 0%, #B9C0C7 14%, #7B838B 46%, #6C747C 54%, #A9B1B8 86%, #7E868E 100%);
+	box-shadow: 0 3px 7px rgba(0, 0, 0, .7);
+}
+
+/* the scale of the fader without its lower edge, nothing to see at 0 */
+.vertical .fader .meter { position: absolute; left: 2px; right: 2px; bottom: 26px; height: 0; max-height: calc(100% - 54px); background: #1C8A4A; }
+.vertical .fader .meter + .meter { visibility: hidden; }
+.vertical .fader.splitMeter .meter { right: calc(50% + 1px); }
+.vertical .fader.splitMeter .meter + .meter { visibility: visible; left: calc(50% + 1px); right: 2px; }
+
+/* a phone on its side needs the height for the faders. The buttons for the panorama are under "Mehr" */
+.phone.landscape #faders { gap: 2px; }
+.phone.landscape .fader { border-radius: 4px; overflow: hidden; background: #1F2327; }
+.phone.landscape .fader.selected::after { border-radius: 4px; }
+.phone.landscape .fader .symbol { height: 21px; padding-top: 2px; }
+.phone.landscape .fader .sendOff { height: 20px; }
+.phone.landscape .fader .symbol img { width: 19px; height: 19px; }
+.phone.landscape .fader .name { height: 28px; }
+.phone.landscape .panBar { display: none; }
+.phone.landscape .fader .value { order: 2; height: 26px; margin: 0; background: none; line-height: 25px; }
+.phone.landscape .fader .track { inset: 20px 0 22px; }
+.phone.landscape .fader .groove { top: 0; bottom: 0; }
+.phone.landscape .fader .knob { width: 34px; height: 36px; margin: 0 0 -18px -17px; background: linear-gradient(#D5DADF 16px, #121417 16px, #121417 19px, #D5DADF 19px); }

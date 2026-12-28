@@ -1,0 +1,118 @@
+#picker
+{
+	padding: max(40px, env(safe-area-inset-top)) 16px 24px;
+	gap: 24px;
+}
+
+#picker .top { display: flex; flex-direction: column; gap: 12px; }
+#picker .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; font-weight: 700; }
+#picker .logo { width: 40px; height: 40px; }
+
+#picker h1
+{
+	font-size: 32px;
+	line-height: 38px;
+	font-weight: 700;
+}
+
+#mixes
+{
+	display: grid;
+	gap: 10px;
+}
+
+#mixes button
+{
+	min-height: 84px;
+	padding: 12px 18px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	color: var(--on-color);
+	text-align: left;
+}
+
+#mixes button:focus-visible { outline-color: #fff; outline-offset: 2px; }
+
+#mixes .name
+{
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: 24px;
+	line-height: 28px;
+	font-weight: 700;
+}
+
+#mixes .info
+{
+	flex: none;
+	font-size: 16px;
+	text-align: right;
+}
+
+#mixes .inUse .info { font-weight: 700; }
+
+#noMixes
+{
+	font-size: 20px;
+	line-height: 28px;
+	color: var(--text-muted);
+}
+
+#fullScreen
+{
+	align-self: flex-start;
+	min-height: 48px;
+	padding: 0 20px;
+	background: var(--control);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+#installHint
+{
+	padding: 12px 4px 12px 16px;
+	display: flex;
+	gap: 8px;
+	border-radius: var(--radius);
+	background: var(--surface);
+	font-size: 16px;
+	line-height: 22px;
+}
+
+#installHint h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+#installHint p { color: var(--text-muted); }
+#installHint button { flex: none; align-self: flex-start; width: 44px; height: 44px; padding: 0; background: none; font-size: 18px; }
+
+@media (min-width: 700px)
+{
+	#picker { padding: 56px 32px 32px; gap: 28px; }
+	#picker .top { gap: 28px; }
+	#picker .brand { font-size: 26px; line-height: 32px; }
+	#picker .logo { width: 48px; height: 48px; }
+	#picker h1 { font-size: 44px; line-height: 52px; }
+	#mixes { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+	#mixes button { min-height: 150px; padding: 20px 24px; align-items: flex-end; }
+	#mixes .name { font-size: 32px; line-height: 38px; }
+	#mixes .info { font-size: 18px; line-height: 30px; }
+}
+
+/* a phone on its side */
+@media (orientation: landscape) and (max-height: 599px)
+{
+	#picker
+	{
+		padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+		gap: 14px;
+	}
+	#picker .top { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
+	#picker .brand { font-size: 19px; line-height: 24px; }
+	#picker .logo { width: 32px; height: 32px; }
+	#picker h1 { font-size: 26px; line-height: 32px; }
+	#mixes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+	#mixes button { min-height: 84px; padding: 10px 14px; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 12px; }
+	#mixes .name { flex: 1 0 100%; font-size: 22px; line-height: 26px; }
+	#mixes .info { font-size: 16px; line-height: 20px; }
+}
