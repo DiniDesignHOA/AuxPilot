@@ -13,9 +13,6 @@ the browser, tap their mix and start mixing. There is nothing to install on thei
 > AuxPilot is a fork of **[OSCWebMixer2](https://github.com/castles/OSCWebMixer2)** by Marc Castles, with a new
 > interface and stricter rights. The connection to the console is his work. See [Credits](#credits).
 
-> [!WARNING]
-> **In development.** Checked with a simulated console, with the offline software of the SD12, and with Docker on Linux, but not yet
-> with a real console. Still, don't use it for a show.
 
 ## For musicians
 
@@ -117,7 +114,7 @@ Before AuxPilot changes them for the first time, it makes a copy. The original i
 <details>
 <summary>Which consoles work?</summary>
 
-So far only the offline software of the **SD12** has been checked. Other models of the SD and Quantum series should work the same way, but nobody has
+So far only the **SD12** and **SD10** has been checked. Other models of the SD and Quantum series should work the same way, but nobody has
 checked them yet. If you try one, please [tell us how it went](https://github.com/DiniDesignHOA/AuxPilot/issues/new/choose), also when everything works.
 For the S-Series, use [version 1 of OSCWebMixer](https://github.com/castles/OSCWebMixer).
 </details>
