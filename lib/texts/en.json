@@ -1,0 +1,762 @@
+{
+	"app": {
+		"decimal": ".",
+		"cancel": "Cancel",
+		"mono": "Mono",
+		"stereo": "Stereo",
+		"sendOff": "Off at console",
+		"unknown": "unknown",
+		"off": "Off",
+		"unnamedMix": "Mix {number}",
+		"pan": {
+			"label": "{name}, pan",
+			"centre": "Centre",
+			"left": "Left {percent}%",
+			"right": "Right {percent}%",
+			"wideCentre": "Stereo, centre",
+			"wideLeft": "Stereo, left {percent}%",
+			"wideRight": "Stereo, right {percent}%"
+		},
+		"panButtons": {
+			"left": {
+				"short": "100% L",
+				"long": "Hard left"
+			},
+			"centre": {
+				"short": "Centre",
+				"long": "To the centre"
+			},
+			"right": {
+				"short": "100% R",
+				"long": "Hard right"
+			}
+		},
+		"groups": {
+			"Drums": "Drums",
+			"Bass + Gitarre": "Bass + Guitar",
+			"Keys + Bläser": "Keys + Horns",
+			"Gesang": "Vocals",
+			"Gesang + Zuspieler": "Vocals + Tracks",
+			"Zuspieler": "Tracks",
+			"Weitere": "Others"
+		},
+		"types": {
+			"in-ear": "In-ear",
+			"wedge": "Wedge"
+		},
+		"picker": {
+			"title": "Which mix is yours?",
+			"noMixes": "No mix is open yet. Please ask the sound engineer.",
+			"inUse": "in use",
+			"confirmTitle": "{name} is in use",
+			"confirmText": "Another device has this mix open. If you open it too, you both change the same mix.",
+			"openAnyway": "Open anyway",
+			"gone": "“{name}” is no longer open."
+		},
+		"fullScreen": {
+			"start": "Full screen",
+			"end": "Exit full screen"
+		},
+		"install": {
+			"title": "Use it without the address bar",
+			"text": "In Safari, tap “Share”, on some devices “•••” first. Then choose “Add to Home Screen” and open AuxPilot with the new icon.",
+			"close": "Close this hint"
+		},
+		"mix": {
+			"change": "Change mix",
+			"lock": "Lock",
+			"unlock": "Unlock",
+			"faders": "Faders",
+			"stage": "Stage",
+			"both": "Both",
+			"more": "More",
+			"less": "Less",
+			"showMore": "Show pan and groups",
+			"showLess": "Hide pan and groups",
+			"fixPan": "Lock pan",
+			"panFixed": "Pan locked",
+			"noChannels": "This mix has no channels yet. Please ask the sound engineer.",
+			"previous": "Previous group",
+			"next": "Next group",
+			"quieter": "Quieter",
+			"louder": "Louder",
+			"reload": "Reload",
+			"groups": "Groups",
+			"exampleMeters": "Example levels",
+			"you": "You",
+			"left": "Left",
+			"right": "Right",
+			"stillUnknown": "Not known yet: {names}",
+			"betweenNames": "”, “",
+			"hidden": "The engineer has just hidden “{names}”. The last value stays on the console.",
+			"closed": "The engineer has just locked “{name}”. Nothing changes on the console."
+		},
+		"connection": {
+			"connecting": "Connecting …",
+			"lost": "No connection",
+			"text": "The mix on the console stays as it is. It carries on by itself as soon as the connection is back.",
+			"restart": "Restart the server",
+			"version": "This page and the server don’t match. Please tell the sound engineer. It carries on by itself after a restart.",
+			"unreachable": "The server isn’t answering. Is this device on the right WiFi?"
+		},
+		"screen": {
+			"title": "Keep the screen on",
+			"text": "Turn off the automatic screen lock on your device for the show.",
+			"apple": "iPhone and iPad: Settings → Display & Brightness → Auto-Lock → Never",
+			"android": "Android: Settings → Display → Screen timeout → longest time",
+			"ok": "Got it"
+		}
+	},
+	"panel": {
+		"menu": {
+			"overview": "Overview",
+			"allMixes": "All mixes",
+			"mixes": "Mixes",
+			"channels": "Channels",
+			"presets": "Presets",
+			"settings": "Settings"
+		},
+		"lost": {
+			"offline": {
+				"title": "No connection",
+				"text": "The server isn’t answering. Is AuxPilot still running? It carries on by itself as soon as it is back."
+			},
+			"login": {
+				"title": "Please sign in again",
+				"text": "The server asks you to sign in again."
+			},
+			"version": {
+				"title": "Restart the server",
+				"text": "This page and the server don’t match. Restart AuxPilot, then it carries on by itself."
+			}
+		},
+		"unknown": "Unknown",
+		"simulator": "Simulator connected",
+		"noAnswer": "No answer from the server. Please check whether the change was made.",
+		"toSettings": "Go to the settings",
+		"toMixes": "Go to the mixes",
+		"toPassword": "How to set a password",
+		"notices": {
+			"problem": "Settings are not being saved",
+			"missing": {
+				"title": "The console isn’t answering",
+				"text": "Is it on and connected to the same network? Is its address right? AuxPilot keeps trying by itself. Until then all mixes are locked."
+			},
+			"unset": {
+				"title": "No console is set up yet",
+				"text": "Enter the address of the console first."
+			},
+			"password": {
+				"title": "No password set",
+				"text": "That is why the admin area only opens on this computer. With a password it also works on an iPad: quit AuxPilot and start it again with a password."
+			},
+			"noMix": {
+				"title": "No mix is open yet",
+				"text": "So the musicians don’t see any mix."
+			},
+			"musiciansNetwork": {
+				"title": "The network “{name}” for the musicians is missing",
+				"text": "So AuxPilot only opens on this computer and uses no other network. Connect it again or choose another one in the settings."
+			},
+			"consoleNetwork": {
+				"title": "The network “{name}” for the console is missing",
+				"text": "AuxPilot doesn’t look for the console over any other network. Connect it again or choose another one in the settings."
+			}
+		}
+	},
+	"overview": {
+		"title": "Overview",
+		"address": "Address for the musicians",
+		"openAll": "Open all mixes",
+		"desk": {
+			"ready": "Console connected",
+			"loading": "Loading from the console …",
+			"searching": "Looking for the console …",
+			"missing": "Console isn’t answering",
+			"unset": "No console set up"
+		},
+		"noMixes": {
+			"ready": "The console reports no mixes.",
+			"loading": "The mixes appear in a moment.",
+			"searching": "The mixes appear as soon as the console answers.",
+			"missing": "The mixes appear as soon as the console answers.",
+			"unset": "The mixes appear as soon as a console is set up and answers."
+		},
+		"devices": {
+			"one": "1 device",
+			"other": "{count} devices"
+		},
+		"free": "free",
+		"nobody": "nobody is mixing",
+		"mixing": {
+			"one": "1 device is mixing",
+			"other": "{count} devices are mixing"
+		},
+		"locked": "locked",
+		"noNetwork": "No network connection",
+		"noNetworkHint": "This computer isn’t connected to any network.",
+		"onlyHere": "Only works on this computer, not on other devices.",
+		"others": "Network “{name}”. Others: {addresses}. In the settings you choose which one the musicians use.",
+		"senders": {
+			"one": "1 other device may send to the console.",
+			"other": "{count} other devices may send to the console."
+		},
+		"sendersHint": {
+			"one": "The limits of the musicians don’t apply to it. Is this entry still wanted?",
+			"other": "The limits of the musicians don’t apply to them. Are these entries still wanted?"
+		},
+		"sendersLink": "Look at them in the settings"
+	},
+	"allMixes": {
+		"back": "Overview",
+		"mixes": "Mixes",
+		"groups": "Groups",
+		"fine": "Fine",
+		"fineHint": "Faders and pan move in smaller steps",
+		"stereo": "Stereo",
+		"mono": "Mono, pan locked",
+		"limit": "Musician max. {level}",
+		"snapshot": "Snapshot: {name}",
+		"closed": "locked",
+		"hiddenLegend": "The musician doesn’t see this channel",
+		"viewOnly": "View only: levels and pan can’t be changed here until AuxPilot has been started with a password.",
+		"viewOnlyLink": "How to set a password",
+		"exampleMeters": "Example levels",
+		"connecting": "Connecting …",
+		"waiting": "The faders are locked until then. Nothing changes on the console.",
+		"pan": {
+			"left": {
+				"short": "L",
+				"long": "hard left"
+			},
+			"centre": {
+				"short": "C",
+				"long": "centre"
+			},
+			"right": {
+				"short": "R",
+				"long": "hard right"
+			},
+			"stereoLocked": "locked for stereo channels"
+		}
+	},
+	"mixes": {
+		"title": "Mixes",
+		"waiting": "The mixes appear as soon as the console answers.",
+		"release": {
+			"all": "Open all",
+			"none": "Lock all",
+			"invert": "Invert"
+		},
+		"releaseTitle": {
+			"all": "Open all?",
+			"none": "Lock all?",
+			"invert": "Invert?"
+		},
+		"losing": {
+			"one": "1 device is mixing and loses its mix. Nothing changes on the console.",
+			"other": "{count} devices are mixing and lose their mix. Nothing changes on the console."
+		},
+		"losingHere": {
+			"one": "1 device is mixing here and loses its mix. Nothing changes on the console.",
+			"other": "{count} devices are mixing here and lose their mix. Nothing changes on the console."
+		},
+		"copy": {
+			"button": "Copy to all mixes",
+			"title": "Copy to all mixes?",
+			"text": "All mixes then show the same channels as “{name}” ({count}). The other mixes lose their current selection.",
+			"affected": {
+				"one": "1 device is mixing and is affected.",
+				"other": "{count} devices are mixing and are affected."
+			},
+			"nobody": "No device is affected right now.",
+			"confirm": "Copy"
+		},
+		"closeTitle": "Lock “{name}”?",
+		"close": "Lock",
+		"name": "Name",
+		"resetName": "Reset",
+		"keepName": "Name is right",
+		"onDesk": "On the console: {name}",
+		"renamed": "On the console this mix is now called “{name}”, it was “{before}”. Is your name still right?",
+		"type": "Listens on",
+		"sound": "Sound",
+		"access": "Musicians",
+		"open": "Open",
+		"locked": "Locked",
+		"monoHint": "Stereo isn’t possible because this mix is mono on the console.",
+		"maxLevel": "Maximum level",
+		"order": "Order",
+		"up": "Move mix up",
+		"down": "Move mix down",
+		"colour": "Colour",
+		"icon": "Icon",
+		"noIcon": "No icon",
+		"none": "None",
+		"iconLabel": "Icon: {name}",
+		"iconLabelNone": "Icon: none",
+		"sees": "{name} sees {visible} of {total} channels",
+		"some": "{visible} of {total}",
+		"all": "All",
+		"noChannels": "None",
+		"channelTitle": "Channel {number}: {name}",
+		"empty": "Without channels the musician only sees a short hint.",
+		"onePage": "On an iPad everything fits on one page, without buttons.",
+		"pages": "Buttons on an iPad: {names}"
+	},
+	"fields": {
+		"colours": {
+			"#E3AC62": "Orange",
+			"#72CFC4": "Turquoise",
+			"#6FBDE8": "Blue",
+			"#BFA6F0": "Violet",
+			"#F2909D": "Pink",
+			"#E6D768": "Yellow",
+			"#86CB97": "Green",
+			"#C5CCD2": "Grey"
+		},
+		"icons": {
+			"accordion": "Accordion",
+			"acoustic-guitar": "Acoustic guitar",
+			"audio-cable": "Cable",
+			"banjo": "Banjo",
+			"bass-guitar": "Bass guitar",
+			"bassdrum": "Kick drum",
+			"cassette-tape": "Cassette",
+			"chor": "Choir",
+			"conga": "Conga",
+			"cymbals": "Cymbals",
+			"effekt": "Effect",
+			"electric-guitar": "Electric guitar",
+			"flute": "Flute",
+			"goblet-drum": "Goblet drum",
+			"guitar-pick": "Guitar pick",
+			"hall": "Reverb",
+			"harp": "Harp",
+			"headset": "Headset",
+			"hihat": "Hi-hat",
+			"loudspeaker": "Loudspeaker",
+			"lyre": "Lyre",
+			"mandolin": "Mandolin",
+			"maraca": "Maracas",
+			"metronome": "Metronome",
+			"microphone": "Microphone",
+			"microphone_01": "Microphone 2",
+			"note": "Note",
+			"note_01": "Note 2",
+			"pan-flute": "Pan flute",
+			"piano": "Piano",
+			"reel-to-reel-tape-recorder": "Reel-to-reel",
+			"saxophone": "Saxophone",
+			"snare-drum": "Snare drum",
+			"sprechen": "Speech",
+			"synthesizer": "Synthesizer",
+			"tambourine": "Tambourine",
+			"tambourine_01": "Tambourine 2",
+			"tom": "Tom",
+			"treble-clef": "Treble clef",
+			"triangle": "Triangle",
+			"trombone": "Trombone",
+			"trumpet": "Trumpet",
+			"tuba": "Tuba",
+			"vibraphone": "Vibraphone",
+			"video": "Video",
+			"vinyl-record": "Vinyl record",
+			"violin": "Violin",
+			"xylophone": "Xylophone"
+		}
+	},
+	"channels": {
+		"title": "Channels",
+		"waiting": "The channels appear as soon as the console answers.",
+		"intro": "Applies to all mixes at once. Nothing changes on the console. Tap channels to set them up. Tapping the name of a group selects the whole group, Shift + click on a computer selects a range.",
+		"count": {
+			"one": "1 channel",
+			"other": "{count} channels"
+		},
+		"unnamed": "Channel {number}",
+		"nowCalled": "Now “{name}” on the console",
+		"selected": "{count} of {total} selected",
+		"outdated": {
+			"title": {
+				"one": "1 channel has another name on the console now",
+				"other": "{count} channels have other names on the console now"
+			},
+			"line": "Channel {number}: was “{before}”, now “{name}”",
+			"more": "and {count} more",
+			"keep": "Keep settings",
+			"renew": "Set up by name",
+			"select": "Select these",
+			"hint": "“Set up by name” forgets the custom names, colours, icons and groups of these channels. Stereo or mono stays, please check it yourself.",
+			"one": "On the console this channel is now called “{name}”, it was set up for “{before}”. Is everything still right?",
+			"some": {
+				"one": "1 of them has another name on the console now. Are the settings still right?",
+				"other": "{count} of them have other names on the console now. Are the settings still right?"
+			}
+		},
+		"undo": {
+			"button": "Undo",
+			"text": "“{name}” is done. You can undo it until the channels are changed again."
+		},
+		"quick": "Quick setup",
+		"auto": "Set up all by name",
+		"autoHint": "Colour, icon and group then follow the name again.",
+		"buttonsTitle": "Buttons on an iPad with all channels",
+		"onePage": "All on one page",
+		"autoDialog": {
+			"title": "Set up all by name?",
+			"nothing": "Everything is already as the names suggest.",
+			"all": {
+				"one": "“All”: 1 channel changes,",
+				"other": "“All”: {count} channels change,"
+			},
+			"ownNone": "you haven’t set any of them yourself.",
+			"own": "you have set {count} of them yourself.",
+			"restNone": "“Only those not set”: nothing changes, these channels already follow their name.",
+			"rest": {
+				"one": "“Only those not set”: 1 channel changes, your own settings stay.",
+				"other": "“Only those not set”: {count} channels change, your own settings stay."
+			},
+			"stays": "Custom names, order, stereo and mono stay. Nothing changes on the console.",
+			"onlyRest": "Only those not set",
+			"everything": "All"
+		},
+		"names": {
+			"reset": "Load names from the console",
+			"title": "Load names from the console?",
+			"text": {
+				"one": "1 custom name is replaced by the name on the console.",
+				"other": "{count} custom names are replaced by the names on the console."
+			},
+			"confirm": "Load names",
+			"none": "All names as on the console.",
+			"own": {
+				"one": "1 custom name.",
+				"other": "{count} custom names."
+			}
+		},
+		"mixed": "mixed",
+		"clear": "Clear selection",
+		"name": "Name",
+		"resetName": "Reset",
+		"onDesk": "On the console: {name} (channel {number})",
+		"noName": "no name",
+		"automatic": "Automatic",
+		"order": "Order",
+		"back": "Move channel forward",
+		"forward": "Move channel back",
+		"colour": "Colour",
+		"icon": "Icon",
+		"noIcon": "No icon",
+		"group": {
+			"title": "Group",
+			"add": "New group",
+			"newName": "Group {number}",
+			"name": "Name of the group",
+			"back": "Move group forward",
+			"forward": "Move group back",
+			"gone": "The group “{name}” no longer exists. Nothing was changed.",
+			"exists": "A group with this name already exists."
+		},
+		"sound": {
+			"title": "Sound",
+			"asDesk": "As on the console",
+			"deskStereo": "On the console: stereo",
+			"deskMono": "On the console: mono",
+			"deskMixed": "On the console: mixed",
+			"deskUnknown": "The console hasn’t told.",
+			"nameStereo": "By name: stereo",
+			"nameMono": "Without it: mono"
+		}
+	},
+	"presets": {
+		"title": "Presets",
+		"intro": "Saves all settings of the mixes and channels, for example for every production. Levels, pan and the names on the console are not included.",
+		"placeholder": "Name, for example Christmas show",
+		"nameLabel": "Name of the preset",
+		"save": "Save current settings",
+		"none": "No preset has been saved yet.",
+		"waiting": "You can save and load as soon as the console answers.",
+		"locale": "en-GB",
+		"noDate": "Date unknown",
+		"mixes": {
+			"one": "1 mix",
+			"other": "{count} mixes"
+		},
+		"channels": {
+			"one": "1 channel",
+			"other": "{count} channels"
+		},
+		"and": "{first} and {second}",
+		"session": "Session “{name}”",
+		"automatic": "Before loading",
+		"automaticHint": "Automatic backup, replaced the next time you load",
+		"noNames": "Without names from the console, for example from OSCWebMixer2",
+		"fromFile": "{name} (file)",
+		"plan": {
+			"noNames": "This preset has no names from the console, for example because it comes from OSCWebMixer2. So nobody can check whether it fits the show: it is matched by number.",
+			"replaced": "It only replaces which mixes are open, their colour and icon, and the icon, order, groups and visibility of the channels.",
+			"misfit": {
+				"one": "{what} doesn’t fit the show on the console:",
+				"other": "{what} don’t fit the show on the console:"
+			},
+			"nothing": "This preset contains nothing else, so it can’t be loaded here.",
+			"fitting": {
+				"one": "{what} fits. Only its settings are loaded.",
+				"other": "{what} fit. Only their settings are loaded."
+			},
+			"unknown": {
+				"one": "{what} on the console isn’t in the preset and stays as it is.",
+				"other": "{what} on the console aren’t in the preset and stay as they are."
+			},
+			"mixGone": "Mix {number}: not on the console",
+			"channelGone": "Channel {number}: not on the console",
+			"namedMixGone": "Mix {number} “{name}”: not on the console",
+			"namedChannelGone": "Channel {number} “{name}”: not on the console",
+			"otherMix": "Mix {number}: “{name}” in the preset, “{deskName}” on the console",
+			"otherChannel": "Channel {number}: “{name}” in the preset, “{deskName}” on the console"
+		},
+		"devices": {
+			"nobody": "Nobody is mixing.",
+			"mixing": {
+				"one": "1 device is mixing.",
+				"other": "{count} devices are mixing."
+			},
+			"staying": {
+				"one": "It stays in its mix.",
+				"other": "They all stay in their mix."
+			},
+			"allLosing": {
+				"one": "It loses its mix, because that is locked afterwards.",
+				"other": "They all lose their mix, because it is locked afterwards."
+			},
+			"someLosing": {
+				"one": "One of them loses its mix, because that is locked afterwards.",
+				"other": "{count} of them lose their mix, because it is locked afterwards."
+			}
+		},
+		"replace": {
+			"title": "Overwrite “{name}”?",
+			"bySaving": "A preset with this name already exists. The current settings replace it, the old one is gone then.",
+			"byFile": "A preset with this name already exists. The file replaces it, the old one is gone then.",
+			"confirm": "Overwrite"
+		},
+		"saved": "“{name}” is saved.",
+		"uploaded": "The file has been imported. The preset isn’t loaded yet.",
+		"nameMissing": "Please give the preset a name first.",
+		"tooLarge": "This file is too big for a preset. Nothing was changed.",
+		"unreadable": "This file can’t be read.",
+		"noAnswer": "No answer from the server. Please try again.",
+		"load": {
+			"button": "Load",
+			"title": "Load “{name}”?",
+			"onlyFitting": "Load only what fits",
+			"safe": "Nothing changes on the console, no fader moves. The current settings are first saved as “Before loading”.",
+			"done": "“{name}” is loaded. “Before loading” takes you back.",
+			"label": "Load “{name}”"
+		},
+		"remove": {
+			"button": "Delete",
+			"title": "Delete “{name}”?",
+			"text": "This can’t be undone. The current settings stay as they are.",
+			"done": "“{name}” is deleted.",
+			"label": "Delete “{name}”"
+		},
+		"download": {
+			"button": "Download",
+			"label": "Download “{name}”"
+		},
+		"upload": "Upload file",
+		"uploadHint": "Imports a downloaded preset, also from another server. Then it is in the list.",
+		"errors": {
+			"gone": "This preset no longer exists.",
+			"exists": "A preset “{name}” already exists.",
+			"changed": "Something has changed in the meantime. Nothing was loaded, please look again.",
+			"misfit": "This preset doesn’t fit the show on the console. Nothing was loaded.",
+			"moreDevices": "More devices are mixing now. Nothing was loaded, please confirm again.",
+			"name": "Please give the preset a name with up to {max} characters.",
+			"reserved": "“{name}” is reserved for the automatic backup. Please choose another name.",
+			"file": "This file can’t be imported: {reason} Nothing was changed.",
+			"fileTooLarge": "It is too big for a preset.",
+			"fileDamaged": "It is damaged or not a preset.",
+			"fileForeign": "It isn’t a preset of AuxPilot or OSCWebMixer2.",
+			"fileNewer": "It comes from a newer version of AuxPilot.",
+			"fileExtra": "It contains things that don’t belong in a preset.",
+			"fileInvalid": "It contains invalid values."
+		}
+	},
+	"server": {
+		"invalid": "This change isn’t possible.",
+		"conflict": "Somebody else has just changed this. You now see the new state, your change was not made.",
+		"moreDevices": "More devices are mixing now. Nothing was changed yet, please confirm again.",
+		"mono": "The console says this mix is mono. Stereo can only be set on the console.",
+		"undoGone": "This can’t be undone any more, because something has changed since.",
+		"noDesk": "The console isn’t connected right now. Nothing was changed.",
+		"failed": "That didn’t work. The log tells more.",
+		"unreadable": "This request can’t be read.",
+		"login": "Please sign in with the admin password. Reload the page to do so.",
+		"description": "Your monitor mix",
+		"files": {
+			"folder": "AuxPilot can’t save anything in the folder {folder} ({reason}). It keeps running, but changes aren’t possible. Is there a file called {folder}, or is the disk full?",
+			"folderWindows": "AuxPilot can’t save anything in the folder {folder} ({reason}). It keeps running, but changes aren’t possible. Please check the permissions of the folder.",
+			"folderDocker": "AuxPilot can’t save anything in the folder {folder} ({reason}). It keeps running, but changes aren’t possible. Please allow it to write there, with Docker on the server: sudo chown -R 1000:1000 {folder}",
+			"damaged": "The file {file} is damaged and won’t be overwritten. Quit AuxPilot, repair the file, replace it with a backup or rename it, then start again.",
+			"noBackupDamaged": "There is no backup as long as a file is damaged. That is why nothing is saved.",
+			"noBackup": "Backing up the existing settings didn’t work ({reason}). That is why nothing is saved. Is there enough free space, and may AuxPilot write to the folder config?",
+			"notSaved": "{file} could not be saved ({reason}). The old file is unchanged."
+		}
+	},
+	"password": {
+		"title": "The admin area needs a password",
+		"why": "None is set yet. That is why it only opens on the computer AuxPilot is running on, at **{localURL}**. With Docker Desktop even that needs a password.",
+		"musicians": "The mixes of the musicians work as usual, they need no password.",
+		"howTo": "How to set a password",
+		"start": "Quit AuxPilot with Ctrl+C. If you started it with a double click, start the same file again, it asks for the password. Otherwise start it in the same window like this. Replace “your-password” with one of your own that you use nowhere else.",
+		"cmd": "Windows, Command Prompt",
+		"cmdCode": "set ADMIN_PASSWORD=your-password\nnpm start",
+		"powershell": "Windows, PowerShell",
+		"powershellCode": "$env:ADMIN_PASSWORD = 'your-password'\nnpm start",
+		"unix": "macOS and Linux",
+		"unixCode": "ADMIN_PASSWORD='your-password' npm start",
+		"docker": "Next to **docker-compose.yaml**, create a file called **.env** with this line:",
+		"dockerCode": "ADMIN_PASSWORD='your-password'",
+		"dockerThen": "Then Docker applies it with:",
+		"signIn": "Signing in",
+		"user": "Then open this page again. The user name is **admin**."
+	},
+	"settings": {
+		"title": "Settings",
+		"intro": "Usually only needed once. Wrong values cut the connection to the console.",
+		"save": "Save and reconnect",
+		"saveOnly": "Save",
+		"cancel": "Cancel",
+		"noAnswer": "No answer from the server. Please check whether the change was made.",
+		"portHint": "1 to 65535",
+		"desk": {
+			"title": "Console",
+			"address": "Address of the console",
+			"port": "Receive port of the console",
+			"howTo": "How to set up the console: Setup > External Control > DiGiCo iPad. Enter these values there, the console calls the ports “Send” and “Receive”:",
+			"ownAddress": "IP address",
+			"sendPort": "Send",
+			"receivePort": "Receive",
+			"noAddress": "This computer isn’t connected to any network",
+			"manyAddresses": "This computer has several network cards. Use the address from the network of the console."
+		},
+		"network": {
+			"title": "Networks",
+			"all": "All",
+			"card": "{name} – {address}",
+			"isMissing": "{name} – not connected",
+			"musicians": "For the musicians",
+			"musiciansHint": "AuxPilot can’t be reached over any other network then, and neither can the admin area. On this computer it always opens.",
+			"console": "To the console",
+			"consoleHint": "AuxPilot only talks to the console over this network. Other devices have to be in it, too.",
+			"isFixed": "BIND_ADDRESS was set at the start. It has priority over this choice."
+		},
+		"server": {
+			"title": "AuxPilot",
+			"webPort": "Web server port",
+			"webPortHint": "Part of the address for the musicians. Usually 80.",
+			"oscPort": "OSC receive port",
+			"oscPortHint": "The messages of the console arrive here. On the console this is “Send”.",
+			"debug": "Write a detailed log",
+			"debugHint": "Only for troubleshooting. It contains addresses and all values.",
+			"switchOnSends": "Turn on aux sends when raising a level",
+			"switchOnSendsHint": "If a send is off on the console, AuxPilot turns it on as soon as somebody raises its level. AuxPilot never turns a send off.",
+			"snapshotReads": "Questions per second after a snapshot",
+			"snapshotReadsHint": "0 to 40. AuxPilot reads all values again after a snapshot. 0 turns that off."
+		},
+		"devices": {
+			"title": "Other devices",
+			"none": "None set up",
+			"warning": "Careful: a device entered here may do much more than a musician. It can change almost everything the console allows over this connection, possibly even the main PA sound. Locked mixes, hidden channels and the maximum level don’t apply to it. Only enter devices of the crew with a fixed address, never a musician’s phone.",
+			"add": "Add device",
+			"remove": "Remove",
+			"removeLabel": "Remove “{name}”",
+			"unnamed": "Device {number}",
+			"name": "Name",
+			"address": "Address",
+			"port": "Receive port of the device",
+			"receives": "Receive messages",
+			"receivesHint": "Sends the device all changes from all mixes.",
+			"receivesOwn": "Also receive its own messages",
+			"receivesOwnHint": "Careful: if the device answers them, it creates a loop. Faders can jump or get stuck then.",
+			"howTo": "Set up in the device: send to the address {address}, port {port}."
+		},
+		"password": {
+			"title": "Password",
+			"isSet": "A password is set",
+			"isMissing": "No password set",
+			"hint": "It can only be changed when starting AuxPilot, not on this page.",
+			"help": "How to set a password"
+		},
+		"donate": {
+			"text": "AuxPilot is based on OSCWebMixer2. The author of the original is happy about a donation.",
+			"link": "Donate (PayPal, needs internet)",
+			"url": "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=VL5VBHN57FVS2&item_name=OSCWebMixer"
+		},
+		"confirm": {
+			"title": "Save and reconnect?",
+			"restoreTitle": "Restore the previous settings?",
+			"restore": "Restore",
+			"restored": "Console: {address}, port {port}",
+			"nobody": "Nobody is mixing.",
+			"devices": {
+				"one": "1 device is mixing.",
+				"other": "{count} devices are mixing."
+			},
+			"interruption": "The connection to the console is interrupted for a moment. Nothing can be changed until it is back. Nothing changes on the console.",
+			"newAddress": "The web server port changes. Everybody has to open this address then:",
+			"docker": "Is AuxPilot running in Docker with individually published ports? Then publish {port} there first, otherwise nobody can reach it any more.",
+			"lockedOut": "Locked out? Quit AuxPilot, set “port” under “server” back to {port} in the file config/global.json, start again.",
+			"newNetwork": "After that, AuxPilot can only be reached over this network:",
+			"allNetworks": "After that, AuxPilot can be reached over all networks:",
+			"lockedOutNetwork": "Locked out? Start AuxPilot with the environment variable BIND_ADDRESS=0.0.0.0 and choose another network here."
+		},
+		"moved": {
+			"title": "AuxPilot has a new address",
+			"text": "All devices have to open this address now:",
+			"waiting": "This page goes there by itself in a moment.",
+			"unreachable": "There is no answer at the new address. Is the port open in Docker or in the firewall?",
+			"open": "Open new address"
+		},
+		"result": {
+			"searching": "Looking for the console at {address}, port {port} …",
+			"saved": "Saved. The connection wasn’t interrupted.",
+			"found": "Saved. The console is connected.",
+			"missingTitle": "No console answers at the new address",
+			"missing": "Saved is {address}, port {port}. AuxPilot keeps trying there by itself. Until then all mixes are locked.",
+			"restore": "Restore the previous settings",
+			"previous": "Before: {address}, port {port}",
+			"changed": "Somebody else has changed the settings. What you have entered isn’t saved yet.",
+			"showChanged": "Show new settings"
+		},
+		"errors": {
+			"summary": "Nothing was saved. Please check the marked fields.",
+			"address": "Please enter an address like 10.0.0.2 or the name of a device.",
+			"noDevice": "This isn’t the address of a single device.",
+			"offline": "Only this PC is allowed here. AuxPilot is running for the offline software.",
+			"self": "With this port, that is AuxPilot itself. Please enter the values of the other device.",
+			"port": "Please enter a whole number from 1 to 65535.",
+			"blockedPort": "Browsers block this port. Please use another one, for example 80 or 8080.",
+			"portInUse": "Port {port} is already in use. Please use another one or quit the other program.",
+			"portForbidden": "Port {port} isn’t allowed on this computer. Please use one above 1024, for example 8080.",
+			"portFailed": "Port {port} can’t be opened ({reason}).",
+			"snapshotReads": "Please enter a whole number from 0 to 40.",
+			"name": "Please enter a name with up to 60 characters.",
+			"duplicate": "This address is already entered with this port.",
+			"tooMany": "More than 32 devices aren’t possible.",
+			"invalid": "This change isn’t possible.",
+			"conflict": "Somebody else has just changed the settings. Nothing was saved, please look again.",
+			"busy": "It is already saving. Please try again in a moment.",
+			"moreDevices": "More devices are mixing now. Nothing was saved, please confirm again.",
+			"nothingToRestore": "There are no previous settings any more.",
+			"networkGone": "This network isn’t connected any more. Please choose another one."
+		},
+		"language": {
+			"title": "Language",
+			"hint": "Applies to all devices, also to the musicians"
+		}
+	}
+}

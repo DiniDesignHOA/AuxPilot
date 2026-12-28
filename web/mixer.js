@@ -88,8 +88,16 @@ function sendOSC(address, args = [])
 function requestValues()
 {
 	const aux = auxSelect.options[auxSelect.selectedIndex];
+	const visible = JSON.parse(aux.dataset.channels);
 	for(let input of channelInputs)
 	{
+		//every mix has its own channels
+		const isVisible = visible.includes(parseInt(input.dataset.channel, 10));
+		input.closest("div").classList.toggle("disabled", !isVisible);
+		if(!isVisible)
+		{
+			continue;
+		}
 		sendOSC("/Input_Channels/" + input.dataset.channel + "/Aux_Send/" + aux.value + "/send_level/?");
 		if(aux.dataset.stereo == "true")
 		{
@@ -141,6 +149,12 @@ function onMessage(e)
 		buildAux(json.config.aux);
 		buildChannels(json.config.channels);
 		auxSelect.dispatchEvent(new Event("change"));
+		return;
+	}
+
+	//messages for the new interface
+	if(!json.address)
+	{
 		return;
 	}
 
@@ -253,6 +267,7 @@ function buildAux(options)
 		opt.dataset.channel = option.channel;
 		opt.dataset.colour = colour;
 		opt.dataset.stereo = option.stereo;
+		opt.dataset.channels = JSON.stringify(option.channels);
 		opt.dataset.icon = iconsrc;
 		opt.textContent = option.label;
 		auxSelect.appendChild(opt);

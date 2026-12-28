@@ -1,0 +1,12 @@
+{
+  "mixes": {
+    "7": { "type": "wedge" },
+    "8": { "type": "wedge" },
+    "9": { "type": "wedge" }
+  },
+  "channels": {
+    "5": { "name": "Overhead", "stereo": true },
+    "25": { "name": "Synth", "stereo": true },
+    "35": { "name": "Backing", "stereo": true }
+  }
+}

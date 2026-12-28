@@ -1,0 +1,762 @@
+{
+	"app": {
+		"decimal": ",",
+		"cancel": "Abbrechen",
+		"mono": "Mono",
+		"stereo": "Stereo",
+		"sendOff": "Am Pult aus",
+		"unknown": "unbekannt",
+		"off": "Aus",
+		"unnamedMix": "Mix {number}",
+		"pan": {
+			"label": "{name}, Panorama",
+			"centre": "Mitte",
+			"left": "Links {percent} %",
+			"right": "Rechts {percent} %",
+			"wideCentre": "Stereo, Mitte",
+			"wideLeft": "Stereo, links {percent} %",
+			"wideRight": "Stereo, rechts {percent} %"
+		},
+		"panButtons": {
+			"left": {
+				"short": "100 % L",
+				"long": "Ganz nach links"
+			},
+			"centre": {
+				"short": "Mitte",
+				"long": "Zur Mitte"
+			},
+			"right": {
+				"short": "100 % R",
+				"long": "Ganz nach rechts"
+			}
+		},
+		"groups": {
+			"Drums": "Drums",
+			"Bass + Gitarre": "Bass + Gitarre",
+			"Keys + Bläser": "Keys + Bläser",
+			"Gesang": "Gesang",
+			"Gesang + Zuspieler": "Gesang + Zuspieler",
+			"Zuspieler": "Zuspieler",
+			"Weitere": "Weitere"
+		},
+		"types": {
+			"in-ear": "In-Ear",
+			"wedge": "Monitorbox"
+		},
+		"picker": {
+			"title": "Welcher Mix ist deiner?",
+			"noMixes": "Noch ist kein Mix freigegeben. Bitte frag bei der Tontechnik nach.",
+			"inUse": "wird benutzt",
+			"confirmTitle": "{name} wird gerade benutzt",
+			"confirmText": "Ein anderes Gerät hat diesen Mix geöffnet. Wenn du ihn auch öffnest, verstellt ihr beide denselben Mix.",
+			"openAnyway": "Trotzdem öffnen",
+			"gone": "„{name}“ ist nicht mehr freigegeben."
+		},
+		"fullScreen": {
+			"start": "Vollbild",
+			"end": "Vollbild beenden"
+		},
+		"install": {
+			"title": "Ohne Adressleiste nutzen",
+			"text": "Tippe in Safari auf „Teilen“, bei manchen Geräten zuerst auf „•••“. Wähle dann „Zum Home-Bildschirm“ und öffne AuxPilot mit dem neuen Symbol.",
+			"close": "Hinweis schließen"
+		},
+		"mix": {
+			"change": "Mix wechseln",
+			"lock": "Sperren",
+			"unlock": "Entsperren",
+			"faders": "Fader",
+			"stage": "Bühne",
+			"both": "Beides",
+			"more": "Mehr",
+			"less": "Weniger",
+			"showMore": "Panorama und Gruppen ausklappen",
+			"showLess": "Panorama und Gruppen einklappen",
+			"fixPan": "Panorama fixieren",
+			"panFixed": "Panorama fixiert",
+			"noChannels": "Für diesen Mix sind keine Kanäle freigegeben. Bitte frag bei der Tontechnik nach.",
+			"previous": "Vorige Gruppe",
+			"next": "Nächste Gruppe",
+			"quieter": "Leiser",
+			"louder": "Lauter",
+			"reload": "Neu laden",
+			"groups": "Gruppen",
+			"exampleMeters": "Beispielpegel",
+			"you": "Du",
+			"left": "Links",
+			"right": "Rechts",
+			"stillUnknown": "Noch unbekannt: {names}",
+			"betweenNames": "“, „",
+			"hidden": "Die Tontechnik hat „{names}“ gerade ausgeblendet. Am Pult bleibt der letzte Wert.",
+			"closed": "Die Tontechnik hat „{name}“ gerade gesperrt. Am Pult bleibt alles, wie es ist."
+		},
+		"connection": {
+			"connecting": "Verbinde …",
+			"lost": "Keine Verbindung",
+			"text": "Der Mix am Pult bleibt, wie er ist. Sobald die Verbindung wieder da ist, geht es von selbst weiter.",
+			"restart": "Server neu starten",
+			"version": "Oberfläche und Server passen nicht zusammen. Sag bitte der Tontechnik Bescheid. Nach dem Neustart geht es von selbst weiter.",
+			"unreachable": "Der Server antwortet gerade nicht. Ist dieses Gerät im richtigen WLAN?"
+		},
+		"screen": {
+			"title": "Bildschirm anlassen",
+			"text": "Schalte für die Show die automatische Bildschirmsperre an deinem Gerät aus.",
+			"apple": "iPhone und iPad: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → Nie",
+			"android": "Android: Einstellungen → Display → Bildschirm-Timeout → höchster Wert",
+			"ok": "Verstanden"
+		}
+	},
+	"panel": {
+		"menu": {
+			"overview": "Übersicht",
+			"allMixes": "Alle Mixe",
+			"mixes": "Mixe",
+			"channels": "Kanäle",
+			"presets": "Presets",
+			"settings": "Einstellungen"
+		},
+		"lost": {
+			"offline": {
+				"title": "Keine Verbindung",
+				"text": "Der Server antwortet nicht. Läuft AuxPilot noch? Sobald er wieder da ist, geht es von selbst weiter."
+			},
+			"login": {
+				"title": "Bitte neu anmelden",
+				"text": "Der Server verlangt eine neue Anmeldung."
+			},
+			"version": {
+				"title": "Server neu starten",
+				"text": "Oberfläche und Server passen nicht zusammen. Starte AuxPilot neu, danach geht es von selbst weiter."
+			}
+		},
+		"unknown": "Unbekannt",
+		"simulator": "Simulator verbunden",
+		"noAnswer": "Keine Antwort vom Server. Bitte prüfe, ob die Änderung angekommen ist.",
+		"toSettings": "Zu den Einstellungen",
+		"toMixes": "Zu den Mixen",
+		"toPassword": "So setzt du ein Passwort",
+		"notices": {
+			"problem": "Einstellungen werden nicht gespeichert",
+			"missing": {
+				"title": "Das Pult antwortet nicht",
+				"text": "Ist es an und mit demselben Netzwerk verbunden? Stimmt seine Adresse? AuxPilot versucht es von selbst weiter. So lange sind alle Mixe gesperrt."
+			},
+			"unset": {
+				"title": "Es ist noch kein Pult eingetragen",
+				"text": "Trage zuerst die Adresse des Pults ein."
+			},
+			"password": {
+				"title": "Kein Passwort gesetzt",
+				"text": "Deshalb lässt sich der Admin-Bereich nur an diesem Computer öffnen. Mit einem Passwort geht es auch am iPad: Beende AuxPilot und starte ihn mit einem Passwort neu."
+			},
+			"noMix": {
+				"title": "Noch ist kein Mix freigegeben",
+				"text": "Die Musiker sehen deshalb keinen Mix."
+			},
+			"musiciansNetwork": {
+				"title": "Das Netzwerk „{name}“ für die Musiker fehlt",
+				"text": "AuxPilot ist deshalb nur an diesem Computer erreichbar und nimmt kein anderes Netzwerk. Verbinde es wieder oder wähle in den Einstellungen ein anderes."
+			},
+			"consoleNetwork": {
+				"title": "Das Netzwerk „{name}“ für das Pult fehlt",
+				"text": "AuxPilot sucht das Pult nicht über ein anderes Netzwerk. Verbinde es wieder oder wähle in den Einstellungen ein anderes."
+			}
+		}
+	},
+	"overview": {
+		"title": "Übersicht",
+		"address": "Adresse für die Musiker",
+		"openAll": "Alle Mixe öffnen",
+		"desk": {
+			"ready": "Pult verbunden",
+			"loading": "Lädt vom Pult …",
+			"searching": "Sucht das Pult …",
+			"missing": "Pult antwortet nicht",
+			"unset": "Kein Pult eingetragen"
+		},
+		"noMixes": {
+			"ready": "Das Pult meldet keine Mixe.",
+			"loading": "Die Mixe erscheinen gleich.",
+			"searching": "Die Mixe erscheinen, sobald das Pult antwortet.",
+			"missing": "Die Mixe erscheinen, sobald das Pult antwortet.",
+			"unset": "Die Mixe erscheinen, sobald ein Pult eingetragen ist und antwortet."
+		},
+		"devices": {
+			"one": "1 Gerät",
+			"other": "{count} Geräte"
+		},
+		"free": "frei",
+		"nobody": "gerade mischt niemand",
+		"mixing": {
+			"one": "1 Gerät mischt gerade",
+			"other": "{count} Geräte mischen gerade"
+		},
+		"locked": "gesperrt",
+		"noNetwork": "Keine Netzwerkverbindung",
+		"noNetworkHint": "Dieser Computer ist mit keinem Netzwerk verbunden.",
+		"onlyHere": "Nur an diesem Computer erreichbar, nicht für andere Geräte.",
+		"others": "Netzwerk „{name}“. Andere: {addresses}. In den Einstellungen legst du fest, welches die Musiker benutzen.",
+		"senders": {
+			"one": "1 weiteres Gerät darf ans Pult senden.",
+			"other": "{count} weitere Geräte dürfen ans Pult senden."
+		},
+		"sendersHint": {
+			"one": "Dafür gelten die Grenzen der Musiker nicht. Ist dieser Eintrag noch gewollt?",
+			"other": "Dafür gelten die Grenzen der Musiker nicht. Sind diese Einträge noch gewollt?"
+		},
+		"sendersLink": "In den Einstellungen ansehen"
+	},
+	"allMixes": {
+		"back": "Übersicht",
+		"mixes": "Mixe",
+		"groups": "Gruppen",
+		"fine": "Fein",
+		"fineHint": "Fader und Panorama bewegen sich in kleineren Schritten",
+		"stereo": "Stereo",
+		"mono": "Mono, Panorama gesperrt",
+		"limit": "Musiker höchstens {level}",
+		"snapshot": "Snapshot: {name}",
+		"closed": "gesperrt",
+		"hiddenLegend": "Diesen Kanal sieht der Musiker nicht",
+		"viewOnly": "Nur zum Ansehen: Pegel und Panorama lassen sich hier erst verstellen, wenn AuxPilot mit einem Passwort gestartet wurde.",
+		"viewOnlyLink": "So setzt du ein Passwort",
+		"exampleMeters": "Beispielpegel",
+		"connecting": "Verbinde …",
+		"waiting": "Die Fader sind so lange gesperrt. Am Pult bleibt alles, wie es ist.",
+		"pan": {
+			"left": {
+				"short": "L",
+				"long": "ganz links"
+			},
+			"centre": {
+				"short": "M",
+				"long": "Mitte"
+			},
+			"right": {
+				"short": "R",
+				"long": "ganz rechts"
+			},
+			"stereoLocked": "bei Stereokanälen gesperrt"
+		}
+	},
+	"mixes": {
+		"title": "Mixe",
+		"waiting": "Die Mixe erscheinen, sobald das Pult antwortet.",
+		"release": {
+			"all": "Alle freigeben",
+			"none": "Alle sperren",
+			"invert": "Umkehren"
+		},
+		"releaseTitle": {
+			"all": "Alle freigeben?",
+			"none": "Alle sperren?",
+			"invert": "Umkehren?"
+		},
+		"losing": {
+			"one": "1 Gerät mischt gerade und verliert seinen Mix. Am Pult bleibt alles, wie es ist.",
+			"other": "{count} Geräte mischen gerade und verlieren ihren Mix. Am Pult bleibt alles, wie es ist."
+		},
+		"losingHere": {
+			"one": "1 Gerät mischt hier gerade und verliert seinen Mix. Am Pult bleibt alles, wie es ist.",
+			"other": "{count} Geräte mischen hier gerade und verlieren ihren Mix. Am Pult bleibt alles, wie es ist."
+		},
+		"copy": {
+			"button": "Auf alle Mixe übertragen",
+			"title": "Auf alle Mixe übertragen?",
+			"text": "Alle Mixe zeigen dann dieselben Kanäle wie „{name}“ ({count}). Die bisherige Auswahl der anderen Mixe geht verloren.",
+			"affected": {
+				"one": "1 Gerät mischt gerade und ist betroffen.",
+				"other": "{count} Geräte mischen gerade und sind betroffen."
+			},
+			"nobody": "Gerade ist kein Gerät davon betroffen.",
+			"confirm": "Übertragen"
+		},
+		"closeTitle": "„{name}“ sperren?",
+		"close": "Sperren",
+		"name": "Name",
+		"resetName": "Zurücksetzen",
+		"keepName": "Name passt",
+		"onDesk": "Am Pult: {name}",
+		"renamed": "Am Pult heißt dieser Mix jetzt „{name}“, vorher „{before}“. Passt dein Name noch?",
+		"type": "Hört über",
+		"sound": "Ton",
+		"access": "Musiker",
+		"open": "Frei",
+		"locked": "Gesperrt",
+		"monoHint": "Stereo geht nicht, weil dieser Mix am Pult auf Mono steht.",
+		"maxLevel": "Pegel höchstens",
+		"order": "Reihenfolge",
+		"up": "Mix nach oben",
+		"down": "Mix nach unten",
+		"colour": "Farbe",
+		"icon": "Symbol",
+		"noIcon": "Kein Symbol",
+		"none": "Keins",
+		"iconLabel": "Symbol: {name}",
+		"iconLabelNone": "Symbol: keins",
+		"sees": "{name} sieht {visible} von {total} Kanälen",
+		"some": "{visible} von {total}",
+		"all": "Alle",
+		"noChannels": "Keine",
+		"channelTitle": "Kanal {number}: {name}",
+		"empty": "Ohne Kanäle sieht der Musiker nur einen kurzen Hinweis.",
+		"onePage": "Am iPad passt alles auf eine Seite, ohne Knöpfe.",
+		"pages": "Knöpfe am iPad: {names}"
+	},
+	"fields": {
+		"colours": {
+			"#E3AC62": "Orange",
+			"#72CFC4": "Türkis",
+			"#6FBDE8": "Blau",
+			"#BFA6F0": "Violett",
+			"#F2909D": "Rosa",
+			"#E6D768": "Gelb",
+			"#86CB97": "Grün",
+			"#C5CCD2": "Grau"
+		},
+		"icons": {
+			"accordion": "Akkordeon",
+			"acoustic-guitar": "Akustikgitarre",
+			"audio-cable": "Kabel",
+			"banjo": "Banjo",
+			"bass-guitar": "Bass",
+			"bassdrum": "Bassdrum",
+			"cassette-tape": "Kassette",
+			"chor": "Chor",
+			"conga": "Conga",
+			"cymbals": "Becken",
+			"effekt": "Effekt",
+			"electric-guitar": "E-Gitarre",
+			"flute": "Flöte",
+			"goblet-drum": "Darbuka",
+			"guitar-pick": "Plektrum",
+			"hall": "Hall",
+			"harp": "Harfe",
+			"headset": "Headset",
+			"hihat": "Hi-Hat",
+			"loudspeaker": "Lautsprecher",
+			"lyre": "Leier",
+			"mandolin": "Mandoline",
+			"maraca": "Maracas",
+			"metronome": "Metronom",
+			"microphone": "Mikrofon",
+			"microphone_01": "Mikrofon 2",
+			"note": "Note",
+			"note_01": "Note 2",
+			"pan-flute": "Panflöte",
+			"piano": "Klavier",
+			"reel-to-reel-tape-recorder": "Tonbandgerät",
+			"saxophone": "Saxofon",
+			"snare-drum": "Snare",
+			"sprechen": "Sprechen",
+			"synthesizer": "Synthesizer",
+			"tambourine": "Tamburin",
+			"tambourine_01": "Tamburin 2",
+			"tom": "Tom",
+			"treble-clef": "Notenschlüssel",
+			"triangle": "Triangel",
+			"trombone": "Posaune",
+			"trumpet": "Trompete",
+			"tuba": "Tuba",
+			"vibraphone": "Vibrafon",
+			"video": "Video",
+			"vinyl-record": "Schallplatte",
+			"violin": "Geige",
+			"xylophone": "Xylofon"
+		}
+	},
+	"channels": {
+		"title": "Kanäle",
+		"waiting": "Die Kanäle erscheinen, sobald das Pult antwortet.",
+		"intro": "Gilt für alle Mixe und sofort. Am Pult ändert sich nichts. Tippe Kanäle an, um sie einzustellen. Ein Tipp auf den Gruppennamen wählt die ganze Gruppe, Umschalt + Klick am Computer einen Bereich.",
+		"count": {
+			"one": "1 Kanal",
+			"other": "{count} Kanäle"
+		},
+		"unnamed": "Kanal {number}",
+		"nowCalled": "Am Pult jetzt „{name}“",
+		"selected": "{count} von {total} gewählt",
+		"outdated": {
+			"title": {
+				"one": "1 Kanal heißt am Pult jetzt anders",
+				"other": "{count} Kanäle heißen am Pult jetzt anders"
+			},
+			"line": "Kanal {number}: bisher „{before}“, jetzt „{name}“",
+			"more": "und {count} weitere",
+			"keep": "Einstellungen behalten",
+			"renew": "Neu nach Namen",
+			"select": "Diese auswählen",
+			"hint": "„Neu nach Namen“ vergisst eigene Namen, Farbe, Symbol und Gruppe dieser Kanäle. Stereo oder Mono bleibt, bitte selbst prüfen.",
+			"one": "Dieser Kanal heißt am Pult jetzt „{name}“, eingestellt wurde er für „{before}“. Passt noch alles?",
+			"some": {
+				"one": "1 davon heißt am Pult jetzt anders. Passen die Einstellungen noch?",
+				"other": "{count} davon heißen am Pult jetzt anders. Passen die Einstellungen noch?"
+			}
+		},
+		"undo": {
+			"button": "Rückgängig",
+			"text": "„{name}“ ist erledigt. Rückgängig geht bis zur nächsten Änderung an den Kanälen."
+		},
+		"quick": "Schnell einrichten",
+		"auto": "Alles automatisch nach Namen",
+		"autoHint": "Farbe, Symbol und Gruppe folgen dann wieder dem Namen.",
+		"buttonsTitle": "Knöpfe am iPad bei allen Kanälen",
+		"onePage": "Alles auf einer Seite",
+		"autoDialog": {
+			"title": "Alles automatisch nach Namen?",
+			"nothing": "Es ist schon alles so, wie es die Namen vorschlagen.",
+			"all": {
+				"one": "„Alle“: 1 Kanal ändert sich,",
+				"other": "„Alle“: {count} Kanäle ändern sich,"
+			},
+			"ownNone": "keinen davon hast du selbst eingestellt.",
+			"own": "{count} davon hast du selbst eingestellt.",
+			"restNone": "„Nur nicht eingestellte“: Hier ändert sich nichts, diese Kanäle folgen ihrem Namen schon.",
+			"rest": {
+				"one": "„Nur nicht eingestellte“: 1 Kanal ändert sich, deine eigenen Einstellungen bleiben.",
+				"other": "„Nur nicht eingestellte“: {count} Kanäle ändern sich, deine eigenen Einstellungen bleiben."
+			},
+			"stays": "Eigene Namen, Reihenfolge, Stereo und Mono bleiben. Am Pult ändert sich nichts.",
+			"onlyRest": "Nur nicht eingestellte",
+			"everything": "Alle"
+		},
+		"names": {
+			"reset": "Namen vom Pult laden",
+			"title": "Namen vom Pult laden?",
+			"text": {
+				"one": "1 eigener Name wird durch den Namen am Pult ersetzt.",
+				"other": "{count} eigene Namen werden durch den Namen am Pult ersetzt."
+			},
+			"confirm": "Namen laden",
+			"none": "Alle Namen wie am Pult.",
+			"own": {
+				"one": "1 eigener Name.",
+				"other": "{count} eigene Namen."
+			}
+		},
+		"mixed": "verschieden",
+		"clear": "Auswahl aufheben",
+		"name": "Name",
+		"resetName": "Zurücksetzen",
+		"onDesk": "Am Pult: {name} (Kanal {number})",
+		"noName": "ohne Namen",
+		"automatic": "Automatisch",
+		"order": "Reihenfolge",
+		"back": "Kanal nach vorn",
+		"forward": "Kanal nach hinten",
+		"colour": "Farbe",
+		"icon": "Symbol",
+		"noIcon": "Kein Symbol",
+		"group": {
+			"title": "Gruppe",
+			"add": "Neue Gruppe",
+			"newName": "Gruppe {number}",
+			"name": "Name der Gruppe",
+			"back": "Gruppe nach vorn",
+			"forward": "Gruppe nach hinten",
+			"gone": "Die Gruppe „{name}“ gibt es nicht mehr. Es wurde nichts geändert.",
+			"exists": "Eine Gruppe mit diesem Namen gibt es schon."
+		},
+		"sound": {
+			"title": "Ton",
+			"asDesk": "Wie am Pult",
+			"deskStereo": "Am Pult: Stereo",
+			"deskMono": "Am Pult: Mono",
+			"deskMixed": "Am Pult: verschieden",
+			"deskUnknown": "Das Pult hat es nicht gemeldet.",
+			"nameStereo": "Nach dem Namen: Stereo",
+			"nameMono": "Ohne Angabe: Mono"
+		}
+	},
+	"presets": {
+		"title": "Presets",
+		"intro": "Speichert alle Einstellungen der Mixe und Kanäle, zum Beispiel für jede Produktion. Pegel, Panorama und die Namen am Pult gehören nicht dazu.",
+		"placeholder": "Name, zum Beispiel Weihnachtsrevue",
+		"nameLabel": "Name des Presets",
+		"save": "Aktuellen Stand speichern",
+		"none": "Noch ist kein Preset gespeichert.",
+		"waiting": "Speichern und Laden geht, sobald das Pult antwortet.",
+		"locale": "de-DE",
+		"noDate": "Datum unbekannt",
+		"mixes": {
+			"one": "1 Mix",
+			"other": "{count} Mixe"
+		},
+		"channels": {
+			"one": "1 Kanal",
+			"other": "{count} Kanäle"
+		},
+		"and": "{first} und {second}",
+		"session": "Session „{name}“",
+		"automatic": "Vor dem Laden",
+		"automaticHint": "Automatische Sicherung, das nächste Laden ersetzt sie",
+		"noNames": "Ohne Namen vom Pult, zum Beispiel aus OSCWebMixer2",
+		"fromFile": "{name} (Datei)",
+		"plan": {
+			"noNames": "In diesem Preset stehen keine Namen vom Pult, zum Beispiel weil es aus OSCWebMixer2 stammt. Ob es zur Show passt, lässt sich deshalb nicht prüfen: Es wird nach den Nummern zugeordnet.",
+			"replaced": "Ersetzt werden nur Freigabe, Farbe und Symbol der Mixe und Symbol, Reihenfolge, Gruppen und Sichtbarkeit der Kanäle.",
+			"misfit": {
+				"one": "{what} passt nicht zur Show am Pult:",
+				"other": "{what} passen nicht zur Show am Pult:"
+			},
+			"nothing": "Sonst enthält dieses Preset nichts, es lässt sich hier also nicht laden.",
+			"fitting": {
+				"one": "Passend ist {what}. Nur dafür werden die Einstellungen geladen.",
+				"other": "Passend sind {what}. Nur dafür werden die Einstellungen geladen."
+			},
+			"unknown": {
+				"one": "{what} am Pult kommt im Preset nicht vor und bleibt, wie er ist.",
+				"other": "{what} am Pult kommen im Preset nicht vor und bleiben, wie sie sind."
+			},
+			"mixGone": "Mix {number}: gibt es am Pult nicht",
+			"channelGone": "Kanal {number}: gibt es am Pult nicht",
+			"namedMixGone": "Mix {number} „{name}“: gibt es am Pult nicht",
+			"namedChannelGone": "Kanal {number} „{name}“: gibt es am Pult nicht",
+			"otherMix": "Mix {number}: im Preset „{name}“, am Pult „{deskName}“",
+			"otherChannel": "Kanal {number}: im Preset „{name}“, am Pult „{deskName}“"
+		},
+		"devices": {
+			"nobody": "Gerade mischt niemand.",
+			"mixing": {
+				"one": "1 Gerät mischt gerade.",
+				"other": "{count} Geräte mischen gerade."
+			},
+			"staying": {
+				"one": "Es bleibt in seinem Mix.",
+				"other": "Alle bleiben in ihrem Mix."
+			},
+			"allLosing": {
+				"one": "Es verliert seinen Mix, weil er danach gesperrt ist.",
+				"other": "Alle verlieren ihren Mix, weil er danach gesperrt ist."
+			},
+			"someLosing": {
+				"one": "Eins davon verliert seinen Mix, weil er danach gesperrt ist.",
+				"other": "{count} davon verlieren ihren Mix, weil er danach gesperrt ist."
+			}
+		},
+		"replace": {
+			"title": "„{name}“ überschreiben?",
+			"bySaving": "Ein Preset mit diesem Namen gibt es schon. Der jetzige Stand ersetzt es, das alte ist dann weg.",
+			"byFile": "Ein Preset mit diesem Namen gibt es schon. Die Datei ersetzt es, das alte ist dann weg.",
+			"confirm": "Überschreiben"
+		},
+		"saved": "„{name}“ ist gespeichert.",
+		"uploaded": "Die Datei ist eingelesen. Geladen ist das Preset noch nicht.",
+		"nameMissing": "Bitte gib dem Preset zuerst einen Namen.",
+		"tooLarge": "Diese Datei ist zu groß für ein Preset. Es wurde nichts geändert.",
+		"unreadable": "Diese Datei lässt sich nicht lesen.",
+		"noAnswer": "Keine Antwort vom Server. Bitte noch einmal versuchen.",
+		"load": {
+			"button": "Laden",
+			"title": "„{name}“ laden?",
+			"onlyFitting": "Nur Passendes laden",
+			"safe": "Am Pult ändert sich nichts, kein Fader bewegt sich. Der jetzige Stand wird vorher als „Vor dem Laden“ gesichert.",
+			"done": "„{name}“ ist geladen. Zurück geht es mit „Vor dem Laden“.",
+			"label": "„{name}“ laden"
+		},
+		"remove": {
+			"button": "Löschen",
+			"title": "„{name}“ löschen?",
+			"text": "Das lässt sich nicht rückgängig machen. Die jetzigen Einstellungen bleiben, wie sie sind.",
+			"done": "„{name}“ ist gelöscht.",
+			"label": "„{name}“ löschen"
+		},
+		"download": {
+			"button": "Herunterladen",
+			"label": "„{name}“ herunterladen"
+		},
+		"upload": "Datei hochladen",
+		"uploadHint": "Liest ein heruntergeladenes Preset ein, auch von einem anderen Server. Danach steht es in der Liste.",
+		"errors": {
+			"gone": "Dieses Preset gibt es nicht mehr.",
+			"exists": "Ein Preset „{name}“ gibt es schon.",
+			"changed": "Inzwischen hat sich etwas geändert. Es wurde nichts geladen, bitte noch einmal ansehen.",
+			"misfit": "Dieses Preset passt nicht zur Show am Pult. Es wurde nichts geladen.",
+			"moreDevices": "Inzwischen mischen mehr Geräte. Es wurde nichts geladen, bitte noch einmal bestätigen.",
+			"name": "Bitte gib dem Preset einen Namen mit höchstens {max} Zeichen.",
+			"reserved": "„{name}“ ist für die automatische Sicherung reserviert. Bitte nimm einen anderen Namen.",
+			"file": "Diese Datei lässt sich nicht einlesen: {reason} Es wurde nichts geändert.",
+			"fileTooLarge": "Sie ist zu groß für ein Preset.",
+			"fileDamaged": "Sie ist beschädigt oder kein Preset.",
+			"fileForeign": "Sie ist kein Preset von AuxPilot oder OSCWebMixer2.",
+			"fileNewer": "Sie stammt aus einer neueren Version von AuxPilot.",
+			"fileExtra": "Sie enthält Angaben, die nicht in ein Preset gehören.",
+			"fileInvalid": "Sie enthält ungültige Werte."
+		}
+	},
+	"server": {
+		"invalid": "Diese Änderung ist nicht möglich.",
+		"conflict": "Jemand anderes hat das gerade geändert. Hier siehst du den neuen Stand, deine Änderung wurde nicht übernommen.",
+		"moreDevices": "Inzwischen mischen mehr Geräte. Es wurde noch nichts geändert, bitte noch einmal bestätigen.",
+		"mono": "Das Pult meldet für diesen Mix Mono. Stereo lässt sich nur am Pult einstellen.",
+		"undoGone": "Das lässt sich nicht mehr rückgängig machen, weil sich danach etwas geändert hat.",
+		"noDesk": "Das Pult ist gerade nicht verbunden. Es wurde nichts geändert.",
+		"failed": "Das hat nicht geklappt. Im Protokoll steht mehr.",
+		"unreadable": "Diese Anfrage ist nicht lesbar.",
+		"login": "Bitte mit dem Admin-Passwort anmelden. Dafür die Seite neu laden.",
+		"description": "Dein Monitormix",
+		"files": {
+			"folder": "AuxPilot kann im Ordner {folder} nichts speichern ({reason}). Er läuft weiter, aber Änderungen sind nicht möglich. Gibt es dort eine Datei mit dem Namen {folder}, oder ist kein Platz mehr frei?",
+			"folderWindows": "AuxPilot kann im Ordner {folder} nichts speichern ({reason}). Er läuft weiter, aber Änderungen sind nicht möglich. Bitte prüfe die Schreibrechte des Ordners.",
+			"folderDocker": "AuxPilot kann im Ordner {folder} nichts speichern ({reason}). Er läuft weiter, aber Änderungen sind nicht möglich. Bitte gib ihm dort Schreibrechte, bei Docker auf dem Server mit: sudo chown -R 1000:1000 {folder}",
+			"damaged": "Die Datei {file} ist beschädigt und wird nicht überschrieben. AuxPilot beenden, die Datei reparieren, durch eine Sicherung ersetzen oder umbenennen, dann neu starten.",
+			"noBackupDamaged": "Solange eine Datei beschädigt ist, gibt es keine Sicherung. Deshalb wird nichts gespeichert.",
+			"noBackup": "Die Sicherung der vorhandenen Einstellungen hat nicht geklappt ({reason}). Deshalb wird nichts gespeichert. Ist genug Platz frei, und darf AuxPilot in den Ordner config schreiben?",
+			"notSaved": "{file} konnte nicht gespeichert werden ({reason}). Die alte Datei ist unverändert."
+		}
+	},
+	"password": {
+		"title": "Der Admin-Bereich braucht ein Passwort",
+		"why": "Es ist noch keins gesetzt. Deshalb lässt er sich nur direkt am Computer öffnen, auf dem AuxPilot läuft, unter **{localURL}**. Mit Docker Desktop geht auch das erst mit Passwort.",
+		"musicians": "Die Mixe der Musiker funktionieren ganz normal, sie brauchen kein Passwort.",
+		"howTo": "So setzt du ein Passwort",
+		"start": "Beende AuxPilot mit Strg+C. Hast du es per Doppelklick gestartet, starte dieselbe Datei noch einmal, sie fragt nach dem Passwort. Sonst starte es im selben Fenster so. Ersetze „dein-passwort“ durch ein eigenes, das du nirgends sonst benutzt.",
+		"cmd": "Windows, Eingabeaufforderung",
+		"cmdCode": "set ADMIN_PASSWORD=dein-passwort\nnpm start",
+		"powershell": "Windows, PowerShell",
+		"powershellCode": "$env:ADMIN_PASSWORD = 'dein-passwort'\nnpm start",
+		"unix": "macOS und Linux",
+		"unixCode": "ADMIN_PASSWORD='dein-passwort' npm start",
+		"docker": "Lege neben **docker-compose.yaml** eine Datei mit dem Namen **.env** und dieser Zeile an:",
+		"dockerCode": "ADMIN_PASSWORD='dein-passwort'",
+		"dockerThen": "Danach übernimmt Docker sie mit:",
+		"signIn": "Anmelden",
+		"user": "Öffne danach diese Seite neu. Der Benutzername ist **admin**."
+	},
+	"settings": {
+		"title": "Einstellungen",
+		"intro": "Normalerweise nur einmal nötig. Falsche Werte trennen die Verbindung zum Pult.",
+		"save": "Speichern und neu verbinden",
+		"saveOnly": "Speichern",
+		"cancel": "Abbrechen",
+		"noAnswer": "Keine Antwort vom Server. Bitte prüfe, ob die Änderung angekommen ist.",
+		"portHint": "1 bis 65535",
+		"desk": {
+			"title": "Mischpult",
+			"address": "Adresse des Pults",
+			"port": "Empfangsport des Pults",
+			"howTo": "So stellst du das Pult ein: Setup > External Control > DiGiCo iPad. Trage dort diese Werte ein, am Pult heißen die Ports „Send“ und „Receive“:",
+			"ownAddress": "IP-Adresse",
+			"sendPort": "Send",
+			"receivePort": "Receive",
+			"noAddress": "Dieser Computer ist mit keinem Netzwerk verbunden",
+			"manyAddresses": "Dieser Computer hat mehrere Netzwerkkarten. Nimm die Adresse aus dem Netz des Pults."
+		},
+		"network": {
+			"title": "Netzwerke",
+			"all": "Alle",
+			"card": "{name} – {address}",
+			"isMissing": "{name} – nicht verbunden",
+			"musicians": "Für die Musiker",
+			"musiciansHint": "Über alle anderen Netzwerke ist AuxPilot dann nicht erreichbar, auch nicht der Admin-Bereich. An diesem Computer geht es immer.",
+			"console": "Zum Pult",
+			"consoleHint": "AuxPilot spricht nur über dieses Netzwerk mit dem Pult. Auch weitere Geräte müssen darin sein.",
+			"isFixed": "Beim Start ist BIND_ADDRESS gesetzt. Das hat Vorrang vor dieser Auswahl."
+		},
+		"server": {
+			"title": "AuxPilot",
+			"webPort": "Webserver-Port",
+			"webPortHint": "Teil der Adresse für die Musiker. Üblich ist 80.",
+			"oscPort": "OSC-Empfangsport",
+			"oscPortHint": "Hier kommen die Nachrichten des Pults an. Am Pult ist das „Send“.",
+			"debug": "Ausführliches Protokoll schreiben",
+			"debugHint": "Nur zur Fehlersuche. Es enthält Adressen und alle Werte.",
+			"switchOnSends": "Aux-Wege beim Hochziehen einschalten",
+			"switchOnSendsHint": "Ist ein Weg am Pult aus, schaltet AuxPilot ihn ein, sobald jemand den Pegel höher zieht. AuxPilot schaltet nie einen Weg aus.",
+			"snapshotReads": "Abfragen pro Sekunde nach einem Snapshot",
+			"snapshotReadsHint": "0 bis 40. Danach liest AuxPilot alle Werte neu. 0 schaltet das aus."
+		},
+		"devices": {
+			"title": "Weitere Geräte",
+			"none": "Keine eingerichtet",
+			"warning": "Vorsicht: Ein eingetragenes Gerät darf viel mehr als ein Musiker. Es kann fast alles am Pult verstellen, was das Pult über diesen Anschluss zulässt, womöglich auch den Saalton. Freigaben, verborgene Kanäle und der höchste Pegel gelten für es nicht. Trage nur Geräte der Technik mit fester Adresse ein, nie das Handy eines Musikers.",
+			"add": "Gerät hinzufügen",
+			"remove": "Entfernen",
+			"removeLabel": "„{name}“ entfernen",
+			"unnamed": "Gerät {number}",
+			"name": "Name",
+			"address": "Adresse",
+			"port": "Empfangsport des Geräts",
+			"receives": "Nachrichten empfangen",
+			"receivesHint": "Schickt dem Gerät alle Änderungen aus allen Mixen.",
+			"receivesOwn": "Auch eigene Nachrichten empfangen",
+			"receivesOwnHint": "Vorsicht: Antwortet das Gerät darauf, entsteht eine Schleife. Fader können dann springen oder hängen.",
+			"howTo": "Im Gerät einstellen: Ziel ist die Adresse {address} mit Port {port}."
+		},
+		"password": {
+			"title": "Passwort",
+			"isSet": "Ein Passwort ist gesetzt",
+			"isMissing": "Kein Passwort gesetzt",
+			"hint": "Ändern geht nur beim Start von AuxPilot, nicht auf dieser Seite.",
+			"help": "So setzt du ein Passwort"
+		},
+		"donate": {
+			"text": "AuxPilot beruht auf OSCWebMixer2. Der Autor des Originals freut sich über eine Spende.",
+			"link": "Spenden (PayPal, braucht Internet)",
+			"url": "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=VL5VBHN57FVS2&item_name=OSCWebMixer"
+		},
+		"confirm": {
+			"title": "Speichern und neu verbinden?",
+			"restoreTitle": "Vorherige Einstellungen wiederherstellen?",
+			"restore": "Wiederherstellen",
+			"restored": "Pult: {address}, Port {port}",
+			"nobody": "Gerade mischt niemand.",
+			"devices": {
+				"one": "1 Gerät mischt gerade.",
+				"other": "{count} Geräte mischen gerade."
+			},
+			"interruption": "Die Verbindung zum Pult wird kurz unterbrochen. So lange lässt sich nichts bedienen. Am Pult ändert sich nichts.",
+			"newAddress": "Der Webserver-Port ändert sich. Alle müssen danach diese Adresse öffnen:",
+			"docker": "Läuft AuxPilot in Docker mit einzeln freigegebenen Ports? Dann gib {port} zuerst dort frei, sonst erreicht ihn niemand mehr.",
+			"lockedOut": "Ausgesperrt? AuxPilot beenden, in der Datei config/global.json unter „server“ wieder {port} als „port“ eintragen, neu starten.",
+			"newNetwork": "AuxPilot ist danach nur noch über dieses Netzwerk erreichbar:",
+			"allNetworks": "AuxPilot ist danach über alle Netzwerke erreichbar:",
+			"lockedOutNetwork": "Ausgesperrt? AuxPilot mit der Umgebungsvariable BIND_ADDRESS=0.0.0.0 starten und hier ein anderes Netzwerk wählen."
+		},
+		"moved": {
+			"title": "AuxPilot hat eine neue Adresse",
+			"text": "Alle Geräte müssen jetzt diese Adresse öffnen:",
+			"waiting": "Diese Seite wechselt gleich von selbst dorthin.",
+			"unreachable": "Unter der neuen Adresse kommt keine Antwort. Ist der Port in Docker oder in der Firewall freigegeben?",
+			"open": "Neue Adresse öffnen"
+		},
+		"result": {
+			"searching": "Suche das Pult unter {address}, Port {port} …",
+			"saved": "Gespeichert. Die Verbindung läuft weiter.",
+			"found": "Gespeichert. Das Pult ist verbunden.",
+			"missingTitle": "Unter der neuen Adresse meldet sich kein Pult",
+			"missing": "Gespeichert ist {address}, Port {port}. AuxPilot versucht es dort von selbst weiter. So lange sind alle Mixe gesperrt.",
+			"restore": "Vorherige Einstellungen wiederherstellen",
+			"previous": "Vorher: {address}, Port {port}",
+			"changed": "Jemand anderes hat die Einstellungen geändert. Deine Eingaben sind noch nicht gespeichert.",
+			"showChanged": "Neuen Stand zeigen"
+		},
+		"errors": {
+			"summary": "Es wurde nichts gespeichert. Bitte prüfe die markierten Felder.",
+			"address": "Bitte eine Adresse wie 10.0.0.2 oder einen Gerätenamen eintragen.",
+			"noDevice": "Das ist keine Adresse eines einzelnen Geräts.",
+			"offline": "Hier ist nur dieser PC erlaubt. AuxPilot läuft für die Offline-Software.",
+			"self": "Mit diesem Port ist das AuxPilot selbst. Bitte die Werte des anderen Geräts eintragen.",
+			"port": "Bitte eine ganze Zahl von 1 bis 65535 eintragen.",
+			"blockedPort": "Diesen Port sperren Browser. Bitte einen anderen nehmen, zum Beispiel 80 oder 8080.",
+			"portInUse": "Port {port} ist schon belegt. Bitte einen anderen nehmen oder das andere Programm beenden.",
+			"portForbidden": "Port {port} ist auf diesem Computer nicht erlaubt. Bitte einen über 1024 nehmen, zum Beispiel 8080.",
+			"portFailed": "Port {port} lässt sich nicht öffnen ({reason}).",
+			"snapshotReads": "Bitte eine ganze Zahl von 0 bis 40 eintragen.",
+			"name": "Bitte einen Namen mit höchstens 60 Zeichen eintragen.",
+			"duplicate": "Diese Adresse ist mit diesem Port schon eingetragen.",
+			"tooMany": "Mehr als 32 Geräte gehen nicht.",
+			"invalid": "Diese Änderung ist nicht möglich.",
+			"conflict": "Jemand anderes hat die Einstellungen gerade geändert. Es wurde nichts gespeichert, bitte noch einmal ansehen.",
+			"busy": "Gerade wird schon gespeichert. Bitte gleich noch einmal versuchen.",
+			"moreDevices": "Inzwischen mischen mehr Geräte. Es wurde nichts gespeichert, bitte noch einmal bestätigen.",
+			"nothingToRestore": "Es gibt keine vorherigen Einstellungen mehr.",
+			"networkGone": "Dieses Netzwerk ist nicht mehr verbunden. Bitte ein anderes wählen."
+		},
+		"language": {
+			"title": "Sprache",
+			"hint": "Gilt für alle Geräte, auch für die Musiker"
+		}
+	}
+}
