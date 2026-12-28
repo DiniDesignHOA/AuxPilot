@@ -17,6 +17,8 @@ describe("the desk reports our own changes back", { concurrency: true }, () =>
 		const mixer = await startMixer(t, desk);
 		const [moving, watching] = [await connect(t, mixer, { mix: 1 }), await connect(t, mixer, { mix: 1 })];
 		await Promise.all([moving, watching].map((device) => device.load(ADDRESS)));
+		//the value may have come by itself. A question that is still on its way would be answered with a new value
+		await watching.catchUp();
 		const [before, seen] = [moving.messages.length, watching.messages.length];
 		const values = Array.from({ length: 30 }, (_, i) => -50 + i);
 		for(const value of values)

@@ -274,6 +274,14 @@ async function connect(t, mixer, { admin = false, panel = false, mix, query = ""
 		pause: () => socket.pause(),
 		disconnect: () => socket.close(),
 		openMix: (aux) => socket.send(JSON.stringify({ mix: aux })),
+		/** wait until the server has dealt with everything sent so far. It answers in order, so the pong comes last */
+		catchUp: async () =>
+		{
+			let isDone = false;
+			socket.once("pong", () => { isDone = true; });
+			socket.ping();
+			await waitFor(() => isDone || client.closed, "the server to catch up");
+		},
 		/** ask for a value and wait for it. Unknown values can't be changed */
 		load: async (address) =>
 		{
@@ -316,6 +324,8 @@ async function connect(t, mixer, { admin = false, panel = false, mix, query = ""
 	if(mix !== undefined)
 	{
 		client.openMix(mix);
+		//changes on the console may be faster than that
+		await client.catchUp();
 	}
 	return client;
 }
