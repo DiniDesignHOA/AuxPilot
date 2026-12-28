@@ -1,6 +1,6 @@
 ![AuxPilot auf Tablet und Handy](docs/images/de/banner.png)
 
-# AuxPilot
+# AuxPilot OSCWebmixer2
 
 **Musiker stellen ihren Monitormix selbst ein, am Handy oder Tablet, direkt am DiGiCo-Pult.**
 
@@ -12,10 +12,6 @@ Browser, tippen auf ihren Mix und legen los. Auf ihren Geräten muss nichts inst
 > [!NOTE]
 > AuxPilot ist ein Fork von **[OSCWebMixer2](https://github.com/castles/OSCWebMixer2)** von Marc Castles, mit neuer
 > Oberfläche und strengeren Rechten. Die Verbindung zum Pult ist seine Arbeit. Mehr unter [Credits](#credits).
-
-> [!WARNING]
-> **In Entwicklung.** Geprüft mit einem simulierten Pult, mit der Offline-Software der SD12 und mit Docker unter Linux, aber noch nicht mit
-> einem echten Pult. Weiterhin nicht für Shows verwenden.
 
 ## Für Musiker
 
@@ -63,7 +59,7 @@ Nötig sind ein DiGiCo-Pult der SD- oder Quantum-Serie und ein Computer mit Wind
 | Welcher Weg passt? | Für | Start |
 |---|---|---|
 | [Laptop mit Windows](#auf-einem-laptop) | unterwegs, Verleih, Ausprobieren | Doppelklick auf `start-windows.cmd` |
-| [Laptop mit macOS](#auf-einem-laptop) (noch nicht auf einem Mac ausprobiert) | dasselbe | Doppelklick auf `start-mac.command` |
+| [Laptop mit macOS](#auf-einem-laptop) | dasselbe | Doppelklick auf `start-mac.command` |
 | [Server mit Docker unter Linux](#mit-docker-unter-linux) | ein festes Haus, in dem es immer läuft | `docker compose up -d` |
 
 ### Auf einem Laptop
@@ -118,7 +114,7 @@ ist also möglich. Vor der ersten Änderung legt AuxPilot eine Kopie an. Die alt
 <details>
 <summary>Welche Pulte funktionieren?</summary>
 
-Geprüft ist bisher nur die Offline-Software der **SD12**. Andere Modelle der SD- und Quantum-Serie sollten genauso gehen, das hat aber noch niemand
+Geprüft sind bisher die **SD12** und die **SD10**. Andere Modelle der SD- und Quantum-Serie sollten genauso gehen, das hat aber noch niemand
 geprüft. Wer eines ausprobiert: Bitte [schreib uns, wie es lief](https://github.com/DiniDesignHOA/AuxPilot/issues/new/choose), auch wenn alles klappt.
 Für die S-Serie gibt es [Version 1 von OSCWebMixer](https://github.com/castles/OSCWebMixer).
 </details>

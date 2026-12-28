@@ -2,7 +2,7 @@
 
 Thank you for helping. Ideas, bug reports and results from real consoles are all welcome, in English or German.
 
-**The most useful thing right now: tell us how it works with your console.** Only the offline software of the SD12 has been checked so far.
+**The most useful thing right now: tell us how it works with your console.** The SD12 and the SD10 have been checked so far.
 Open an [issue](https://github.com/DiniDesignHOA/AuxPilot/issues/new/choose) with the model, the software version and what worked.
 Try it on an unimportant aux first, never during a show.
 

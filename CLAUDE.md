@@ -4,7 +4,7 @@
 
 **Ziel: ein Update mit neuer Oberfläche und mehr Sicherheit, kein neues System.** Installation, Start, Docker-Betrieb und Funktionsumfang bleiben wie im Original.
 
-**Für alle mit einem DiGiCo-Pult der SD- oder Quantum-Serie**, nicht für ein bestimmtes Haus: Bands, Verleiher, Clubs, Kirchen, Festivals, Theater. Nichts Persönliches und nichts Hausspezifisches in Programm, Dateinamen, Beispielen, Anleitungen und Commits. Keine festen Annahmen über Pultmodell, Zahl der Auxe und Kanäle, Netzwerk oder Sprache. Geprüft ist nur die SD12-Offline-Software, andere Modelle „sollten gehen“.
+**Für alle mit einem DiGiCo-Pult der SD- oder Quantum-Serie**, nicht für ein bestimmtes Haus: Bands, Verleiher, Clubs, Kirchen, Festivals, Theater. Nichts Persönliches und nichts Hausspezifisches in Programm, Dateinamen, Beispielen, Anleitungen und Commits. Keine festen Annahmen über Pultmodell, Zahl der Auxe und Kanäle, Netzwerk oder Sprache. Geprüft sind SD12 und SD10 (durch den Nutzer), andere Modelle „sollten gehen“.
 
 Der Nutzer programmiert nicht selbst und arbeitet an einem Windows-PC. Antworte auf Deutsch, erkläre kurz und verständlich, starte Simulator und Server selbst und sag ihm, welche Adresse er im Browser öffnen soll. Code, Bezeichner und Commits auf Englisch.
 
@@ -39,7 +39,7 @@ Quelle ist der Code des Originals. Abfrage jeweils mit angehängtem `/?`.
 - `/Input_Channels/{ch}/Channel_Input/name`
 - `/Input_Channels/{ch}/Aux_Send/{aux}/send_level` (dB, -150 bis +10)
 - `/Input_Channels/{ch}/Aux_Send/{aux}/send_pan` (0 = links, 0.5 = Mitte, 1 = rechts)
-- `/Input_Channels/{ch}/Channel_Input/stereo_mode` (1 = mono, 2 = stereo) und `/Input_Channels/{ch}/Aux_Send/{aux}/send_on` (0 = aus, 1 = an): `stereo_mode` nur lesen. Bei `send_on` sendet nur der Server selbst und nur 1, nie 0 (siehe Rechte). Bestätigt mit der SD12-Offline-Software, am echten Pult noch nicht.
+- `/Input_Channels/{ch}/Channel_Input/stereo_mode` (1 = mono, 2 = stereo) und `/Input_Channels/{ch}/Aux_Send/{aux}/send_on` (0 = aus, 1 = an): `stereo_mode` nur lesen. Bei `send_on` sendet nur der Server selbst und nur 1, nie 0 (siehe Rechte). Mitgeschnitten nur mit der SD12-Offline-Software.
 - `/Aux_Outputs/{aux}/Buss_Trim/name`
 - `/Snapshots/Current_Snapshot`, `/Snapshots/names/?`, `/Snapshots/name`, `/Snapshots/Rename_Snapshot/{n}`
 
@@ -205,7 +205,7 @@ Alle rufen `tools/start.js` auf (nur eingebaute Module): Node-Version prüfen, f
 - Das Passwort erscheint nur als Sterne, wird nirgends gespeichert und nur an den Server übergeben. Keine versteckten Fenster, keine verschlüsselten Befehle, keine geänderten PowerShell-Einstellungen. Meldet Defender etwas: anhalten.
 - `npm start` macht nichts davon. Keine `.exe`, keine `.dmg`, kein Installationsprogramm.
 - `.command` braucht LF und das Ausführrecht in Git, `.cmd` CRLF (`.gitattributes`).
-- Auf einem Mac ist noch nichts davon ausprobiert.
+- Auf einem Mac hat der Nutzer es ausprobiert, es läuft.
 
 ### Netzwerke
 
@@ -233,7 +233,7 @@ Phasen nicht vermischen. Vor jeder Phase einen kurzen Plan zeigen und auf Freiga
   - **Offen vor dem ersten Einsatz** (macht der Nutzer): das iPhone nach dem iOS-Update.
 - **Phase 3:** abgenommen.
 - **Branches:** Öffentlich ist nur `main`. Die Branches `phase-…` sind alte Zwischenstände, bleiben lokal und werden nie hochgeladen. Neue Arbeit beginnt auf `main`.
-- **Erst am echten Pult:**
+- **Echte Pulte:** Der Nutzer hat AuxPilot an SD12 und SD10 geprüft. Ob diese Einzelheiten dabei waren, ist offen:
   - Nachlesen nach Snapshots in dieser Reihenfolge prüfen, jeweils unter „Einstellungen“ ändern: zuerst mit 0 (aus) verbinden, dann mit 10, dann mit 40.
   - Schickt ein Snapshot nie `/Console/Session/!`? Bleiben alle Mixe offen, stimmen alle Fader, auch bei Überblendzeiten? Verträgt das Pult die Abfragen?
   - Ein Snapshot, der einen Mix umbenennt, während ein Handy gesperrt ist: Das Handy landet heute in der Mix-Auswahl. Absichtlich so gelassen.
@@ -277,7 +277,7 @@ Phasen nicht vermischen. Vor jeder Phase einen kurzen Plan zeigen und auf Freiga
 - Zwei gleichnamige Ordner sind für Docker Compose dieselbe Installation, der zweite ersetzt den Container des ersten. Probe-Installationen deshalb immer in einem anders benannten Ordner. Docker ist auf diesem PC nicht installiert. Anleitung für den Einbau: `docs/docker.md` und `docs/docker.de.md`, immer zusammen pflegen. Unter Linux ohne Docker braucht `npm start` für Port 80 eine Erlaubnis (README).
 - Jeden Schritt mit In-Ear Stereo, In-Ear Mono und Monitorbox, mit 48 Kanälen und mit zwei Geräten testen.
 - Bei kleinem Fenster hochkant (etwa 390 × 664) scrollen die Fader etwas, solange „Mehr“ offen ist.
-- Oberfläche und Repository heißen AuxPilot. Der Name ist endgültig. Weder „DiGiCo“ noch „SD“ gehören hinein. Lokaler Ordner und Docker-Name `oscwebmixer2` bleiben unverändert. Die Schlüssel im Browser-Speicher (`monitorpilot.…`) heißen absichtlich weiter so, sonst vergäßen alle Geräte ihren Mix und ihre Einstellungen.
+- Die READMEs haben den Titel „AuxPilot OSCWebmixer2“, vom Nutzer so gewählt. Oberfläche und Repository heißen AuxPilot. Der Name ist endgültig. Weder „DiGiCo“ noch „SD“ gehören hinein. Lokaler Ordner und Docker-Name `oscwebmixer2` bleiben unverändert. Die Schlüssel im Browser-Speicher (`monitorpilot.…`) heißen absichtlich weiter so, sonst vergäßen alle Geräte ihren Mix und ihre Einstellungen.
 
 ## Arbeitsweise
 

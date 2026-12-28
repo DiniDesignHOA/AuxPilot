@@ -13,7 +13,6 @@ the browser, tap their mix and start mixing. There is nothing to install on thei
 > AuxPilot is a fork of **[OSCWebMixer2](https://github.com/castles/OSCWebMixer2)** by Marc Castles, with a new
 > interface and stricter rights. The connection to the console is his work. See [Credits](#credits).
 
-
 ## For musicians
 
 <table>
@@ -60,7 +59,7 @@ You need a DiGiCo SD Series or Quantum console and a computer with Windows, macO
 | Which way fits? | For | Start |
 |---|---|---|
 | [Laptop with Windows](#on-a-laptop) | touring, rental, trying it out | double-click `start-windows.cmd` |
-| [Laptop with macOS](#on-a-laptop) (not tried on a Mac yet) | the same | double-click `start-mac.command` |
+| [Laptop with macOS](#on-a-laptop) | the same | double-click `start-mac.command` |
 | [Server with Docker on Linux](#with-docker-on-linux) | a venue where it always runs | `docker compose up -d` |
 
 ### On a laptop
@@ -114,7 +113,7 @@ Before AuxPilot changes them for the first time, it makes a copy. The original i
 <details>
 <summary>Which consoles work?</summary>
 
-So far only the **SD12** and **SD10** has been checked. Other models of the SD and Quantum series should work the same way, but nobody has
+So far the **SD12** and the **SD10** have been checked. Other models of the SD and Quantum series should work the same way, but nobody has
 checked them yet. If you try one, please [tell us how it went](https://github.com/DiniDesignHOA/AuxPilot/issues/new/choose), also when everything works.
 For the S-Series, use [version 1 of OSCWebMixer](https://github.com/castles/OSCWebMixer).
 </details>

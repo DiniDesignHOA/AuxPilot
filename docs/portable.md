@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Deutsch](portable.de.md)
 
-For Windows and macOS, without Docker. The Mac start file has not been tried on a Mac yet.
+For Windows and macOS, without Docker.
 
 ## Set up, once and with internet
 

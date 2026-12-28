@@ -4,7 +4,8 @@ Only what a console or its offline software has really sent. No names or address
 
 ## SD12 offline software, version not confirmed yet (2026-12-27)
 
-Device "DiGiCo Pad" under Setup > External Control. This is not a real console, so everything has to be checked there again.
+Device "DiGiCo Pad" under Setup > External Control. AuxPilot has been checked with an SD12 and an SD10 since,
+but the details below were only recorded with the offline software.
 
 * It receives on the port "Receive" on all addresses of the computer and answers from another, random port.
 * `/Console/Channels/?` is answered with one message each: `/Console/Input_Channels`, `Aux_Outputs`, `Group_Outputs`,
