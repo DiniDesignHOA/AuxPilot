@@ -6,3 +6,7 @@ services:
     network_mode: host
     volumes:
       - ./config:/webmixer/config
+    environment:
+      # both are optional and come from the file .env next to this one
+      - ADMIN_PASSWORD
+      - ADMIN_USER

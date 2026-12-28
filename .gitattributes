@@ -1,0 +1,5 @@
+# scripts for Linux have to work when the image is built from a copy made on Windows
+*.sh text eol=lf
+*.command text eol=lf
+# and those for Windows when somebody downloads them as a ZIP
+*.cmd text eol=crlf

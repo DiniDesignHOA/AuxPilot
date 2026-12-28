@@ -10,4 +10,8 @@ build/
 dist/
 node_modules/
 config.json
+config/
+config-*/
+offline/
+demo/
 .env*

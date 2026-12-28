@@ -5,5 +5,9 @@
 ._* 
 node_modules*
 /config/
+/config-*/
+/offline/
+/demo/
 /dist/
 tmp/
+.env*

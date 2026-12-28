@@ -1,4 +1,4 @@
-name: build-and-package
+name: test
 
 on:
   push:
@@ -7,8 +7,13 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -27,22 +32,8 @@ jobs:
         run: npm test
 
       - name: Check minified assets are up to date
+        if: runner.os == 'Linux'
         run: |
           npm run build
           git diff --exit-code -- web/mixer.min.js web/mixer.min.css \
             || (echo "::error::web/mixer.min.* is stale - run 'npm run build' and commit the result" && exit 1)
-
-      - name: Build executables
-        run: npm run package
-
-      - name: Upload executables
-        uses: actions/upload-artifact@v4
-        with:
-          name: binaries
-          path: dist/
-
-      - name: Upload plugins
-        uses: actions/upload-artifact@v4
-        with:
-          name: plugins
-          path: plugins/
