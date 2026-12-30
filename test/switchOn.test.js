@@ -109,7 +109,7 @@ describe("raising a level turns on a send that is off", { concurrency: 4 }, () =
 	test("only where the level may be changed: not in other mixes, for hidden channels, above the limit, or without a password", async (t) =>
 	{
 		const { desk, mixer, join, ons } = await start(t);
-		const [one, admin] = [await join({ mix: 1 }), await join({ mix: 1, panel: true })];
+		const [one, admin] = [await join({ mix: 1 }), await join({ mix: 1, admin: true })];
 		one.touch();
 		[[4, 1], [1, 2], [1, 3], [99, 1]].forEach(([channel, aux]) => one.level(channel, -7, aux));
 		one.level(1, 99);
@@ -133,9 +133,8 @@ describe("raising a level turns on a send that is off", { concurrency: 4 }, () =
 		admin.level(4, -7);
 		await waitFor(() => ons(4, 1).length === 1, "the hidden channel");
 
-		const old = await connect(t, mixer, { admin: true });
-		await old.load(levelAddress(1, 1));
-		old.send(levelAddress(1, 1), [-7]);
+		const idle = await connect(t, mixer, { admin: true });
+		idle.send(levelAddress(1, 1), [-7]); //without an open mix
 		await sleep(300);
 		assert.equal(ons().length, 2);
 	});
@@ -143,7 +142,7 @@ describe("raising a level turns on a send that is off", { concurrency: 4 }, () =
 	test("no browser can send it, whatever it adds to a message", async (t) =>
 	{
 		const { desk, join } = await start(t);
-		const clients = [await join({ mix: 1 }), await join({ mix: 1, panel: true })];
+		const clients = [await join({ mix: 1 }), await join({ mix: 1, admin: true })];
 		for(const client of clients)
 		{
 			for(const value of [0, 1])
@@ -267,18 +266,6 @@ describe("when a send is turned on", { concurrency: true }, () =>
 		states.set("/a", 0);
 		assert.equal(move(switchOn, one, 1, -19, -18), false);
 		assert.equal(move(switchOn, one, 2, -18, -17), true);
-	});
-
-	test("the old interface doesn't count: a pause of a second starts another movement", (t) =>
-	{
-		t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100000 });
-		const { states, switchOn } = create(), one = {};
-		states.set("/a", 0);
-		assert.equal(move(switchOn, one, undefined, -20, -30), false);
-		t.mock.timers.tick(900);
-		assert.equal(move(switchOn, one, undefined, -30, -25), false, "still lower than at the start");
-		t.mock.timers.tick(1100);
-		assert.equal(move(switchOn, one, undefined, -25, -24), true);
 	});
 
 	test("on in between, turned on by somebody else: whoever turned it off since wins", () =>

@@ -31,7 +31,7 @@ const prepare = (folder) => new Promise((resolve) =>
 
 describe("the offline software of the desk on this computer", { concurrency: 3 }, () =>
 {
-	test("in offline mode any other computer is refused: at the start, in both admin areas and as device", async (t) =>
+	test("in offline mode any other computer is refused: at the start, in the admin area and as device", async (t) =>
 	{
 		const desk = await startDesk(t);
 		const args = ["--offline"];
@@ -54,8 +54,6 @@ describe("the offline software of the desk on this computer", { concurrency: 3 }
 			assert.equal(answer.status, 400);
 			assert.deepEqual(Object.keys((await answer.json()).errors), [field]);
 		}
-		const form = await fetch(mixer.url + "/classic/admin", { method: "POST", body: new URLSearchParams({ server_port: mixer.httpPort, osc_port: mixer.oscPort, desk_ip: SOMEBODY_ELSE, desk_port: desk.port }) });
-		assert.equal(form.status, 400);
 		assert.deepEqual(await read(), seen);
 	});
 

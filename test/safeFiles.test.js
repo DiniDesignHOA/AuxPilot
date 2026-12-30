@@ -6,7 +6,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { waitFor, startDesk, startMixer, connect } = require("./helpers/harness.js");
+const { waitFor, startDesk, startMixer, connect, change, readAdmin, saveSettings } = require("./helpers/harness.js");
 
 const MANAGER = JSON.stringify(path.join(__dirname, "..", "lib", "config", "configManager.js"));
 const STATE = { uuid: "", name: "Default", sessionName: "", auxes: [{ enabled: true, colour: "#112233", icon: "" }], channels: [] };
@@ -31,12 +31,7 @@ function createFolder(t, files)
 }
 
 const isBackup = (name) => /^backup-\d{4}-\d\d-\d\d$/.test(name);
-const save = (mixer) => fetch(mixer.url + "/api/presets/save-current-state", {
-	method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "Show" })
-});
-const adminForm = (mixer, desk) => new URLSearchParams({
-	server_port: mixer.httpPort, osc_port: mixer.oscPort, desk_ip: "127.0.0.1", desk_port: desk.port, debug: "debug"
-});
+const save = (mixer) => change(mixer, "presets", { action: "save", name: "Show" });
 
 describe("saving settings", { concurrency: true }, () =>
 {
@@ -75,7 +70,7 @@ describe("saving settings", { concurrency: true }, () =>
 		const copy = (name) => fs.readFileSync(path.join(config, folder, name), "utf-8");
 		assert.equal(copy("state.json"), fs.readFileSync(path.join(config, "state.json"), "utf-8"));
 
-		assert.equal((await save(mixer)).status, 201);
+		assert.equal((await save(mixer)).status, 200);
 		assert.deepEqual(JSON.parse(copy("state.json")), STATE);
 		assert.equal(fs.readdirSync(config).filter(isBackup).length, 1);
 		assert.ok(!fs.existsSync(path.join(config, folder, "presets.json")), "the copy isn't changed any more");
@@ -115,14 +110,14 @@ describe("saving settings", { concurrency: true }, () =>
 			assert.match(mixer.output, new RegExp(`\\[ERROR\\] The file config/${file.replace(".", "\\.")} is damaged`));
 			const read = () => fs.readFileSync(path.join(mixer.dir, "config", file), "utf-8");
 
-			const answer = await fetch(mixer.url + "/admin", { method: "POST", body: adminForm(mixer, desk) });
+			const answer = await saveSettings(mixer, { debug: true });
 			assert.equal(answer.status, 500);
-			assert.match(await answer.text(), /beschädigt/);
+			assert.match(answer.message, /beschädigt/);
 			assert.equal(mixer.readConfig("global.json").debug, false, "the other file isn't changed either");
-			assert.equal((await (await fetch(mixer.url + "/config")).json()).debug, false);
+			assert.equal((await readAdmin(mixer, "settings")).settings.debug, false);
 			const preset = await save(mixer);
 			assert.equal(preset.status, 500);
-			assert.match((await preset.json()).message, /beschädigt/);
+			assert.match(preset.message, /beschädigt/);
 			assert.equal(read(), content);
 
 			//musicians get nothing that the damaged file might have forbidden

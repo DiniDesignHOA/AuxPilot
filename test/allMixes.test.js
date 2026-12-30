@@ -32,7 +32,7 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	test("the admin changes level and panorama of the open mix, also of locked mixes, hidden channels and above the limit", async (t) =>
 	{
 		const { desk, mixer } = await start(t);
-		const admin = await connect(t, mixer, { panel: true });
+		const admin = await connect(t, mixer, { admin: true });
 		assert.equal(admin.config.mayChange, true);
 		assert.deepEqual(admin.config.aux.map(({ enabled }) => enabled), [true, false, true]);
 		assert.equal(admin.config.channels.length, 4);
@@ -46,20 +46,15 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 		assert.equal(desk.changes.length, 3);
 	});
 
-	test("nothing else reaches the desk, from the page, the old admin area and without an open mix", async (t) =>
+	test("nothing else reaches the desk, from the page and without an open mix", async (t) =>
 	{
 		const { desk, mixer } = await start(t);
-		const [admin, idle] = [await connect(t, mixer, { panel: true, mix: 1 }), await connect(t, mixer, { panel: true })];
+		const [admin, idle] = [await connect(t, mixer, { admin: true, mix: 1 }), await connect(t, mixer, { admin: true })];
 		const musician = await connect(t, mixer, { mix: 3 });
 		await admin.load(levelAddress(1, 1));
 		await musician.load(levelAddress(1, 3));
-		const old = await connect(t, mixer, { admin: true });
-		await old.load(levelAddress(1, 1));
 		FORBIDDEN.forEach(([address, args]) => admin.send(address, args));
-		for(const client of [idle, old])
-		{
-			[...FORBIDDEN, [levelAddress(1, 1), [-3]], [panAddress(1, 3), [0]]].forEach(([address, args]) => client.send(address, args));
-		}
+		[...FORBIDDEN, [levelAddress(1, 1), [-3]], [panAddress(1, 3), [0]]].forEach(([address, args]) => idle.send(address, args));
 		for(const mix of [0, -1, 99, 1.5, "1", [1]])
 		{
 			idle.sendRaw(JSON.stringify({ mix }));
@@ -71,28 +66,27 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 		assert.deepEqual(desk.changes, []);
 	});
 
-	test("a snapshot name doesn't count as another setting, so the old admin area stays connected", async (t) =>
+	test("a snapshot name doesn't count as another setting, so nobody gets all of them again", async (t) =>
 	{
 		//its own choice for channel 1, so nothing changes for anybody when the desk tells its mode
 		const { desk, mixer } = await start(t, { mixer: { mixes: { ...MIXES, channels: { 1: { stereo: false } } } } });
-		const [old, musician] = [await connect(t, mixer, { admin: true }), await connect(t, mixer, { mix: 1 })];
+		const [admin, musician] = [await connect(t, mixer, { admin: true }), await connect(t, mixer, { mix: 1 })];
 		desk.command("snapshot 2");
-		await old.waitForMessage("/SnapshotName", ["Band 1"]); //the one from before may still be on its way
+		await admin.waitForMessage("/SnapshotName", ["Band 1"]); //the one from before may still be on its way
+		const before = [admin.config, musician.config];
 		await sleep(300);
 		desk.command("inputs 1");
 		await sleep(600);
-		assert.equal(old.closed, false);
-		//a real change still closes it, because its form shows the old values
+		assert.ok(admin.config === before[0] && musician.config === before[1]);
 		desk.command("inputs 2");
-		await waitFor(() => old.closed, "the old admin area to load its form again");
-		assert.equal(musician.closed, false);
+		await waitFor(() => admin.config !== before[0], "the settings for the admin");
 		await waitFor(() => musician.config.snapshot === "Band 1", "the settings with the current name");
 	});
 
 	test("without a password the page is only for looking, also on the server itself", async (t) =>
 	{
 		const { desk, mixer } = await start(t, { mixer: { env: {} } });
-		const admin = await connect(t, mixer, { panel: true, mix: 3 });
+		const admin = await connect(t, mixer, { admin: true, mix: 3 });
 		assert.equal(admin.config.mayChange, false);
 		assert.equal(await admin.load(levelAddress(1, 3)), -12);
 		admin.send(levelAddress(1, 3), [-3]);
@@ -104,10 +98,10 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	test("the connection needs the token, whatever the query says", async (t) =>
 	{
 		const { mixer } = await start(t);
-		assert.equal(await upgradeStatus(t, mixer, { path: "/admin?panel=1" }), 401);
-		assert.equal(await upgradeStatus(t, mixer, { path: "/admin?panel=1", protocols: ["wrong"] }), 401);
+		assert.equal(await upgradeStatus(t, mixer, { path: "/admin?admin=1" }), 401);
+		assert.equal(await upgradeStatus(t, mixer, { path: "/admin?admin=1", protocols: ["wrong"] }), 401);
 		//a musician who calls himself admin stays a musician
-		const musician = await connect(t, mixer, { query: "?panel=1", mix: 2 });
+		const musician = await connect(t, mixer, { query: "?admin=1", mix: 2 });
 		assert.equal(musician.config.mayChange, undefined);
 		assert.equal(musician.config.aux.length, 2);
 	});
@@ -116,7 +110,7 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	{
 		const { desk, mixer } = await start(t, { desk: { channels: 48, auxes: 12, stereo: "1,3,5" }, mixer: { state: { ...STATE, auxes: [] } } });
 		const musician = await connect(t, mixer);
-		const admin = await connect(t, mixer, { panel: true });
+		const admin = await connect(t, mixer, { admin: true });
 		const from = desk.received.length, startedAt = Date.now();
 		for(const mix of [1, 2, 3, 4, 5])
 		{
@@ -139,7 +133,7 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	test("the admin gets new settings and names without another connection, and only values of the open mix", async (t) =>
 	{
 		const { desk, mixer } = await start(t);
-		const admin = await connect(t, mixer, { panel: true, mix: 1 });
+		const admin = await connect(t, mixer, { admin: true, mix: 1 });
 		await admin.load(levelAddress(1, 1));
 		desk.command(`set ${levelAddress(1, 3)} -1`);
 		desk.command("set /Aux_Outputs/2/Buss_Trim/name Gesang");
@@ -158,7 +152,7 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	{
 		const { desk, mixer } = await start(t, { mixer: { mixes: { mixes: {} } } });
 		const { createModel } = await load("model");
-		const people = await Promise.all([{ panel: true }, { panel: true }, {}, {}].map(async (who) =>
+		const people = await Promise.all([{ admin: true }, { admin: true }, {}, {}].map(async (who) =>
 		{
 			const client = await connect(t, mixer, { ...who, mix: 1 });
 			const model = createModel({ send: (message) => client.sendRaw(JSON.stringify(message)), onChange() {} });
@@ -195,7 +189,7 @@ describe("all mixes, the server", { concurrency: 4 }, () =>
 	test("above the limit nothing jumps for the musician, he can only go down", async (t) =>
 	{
 		const { desk, mixer } = await start(t);
-		const [admin, musician] = [await connect(t, mixer, { panel: true, mix: 1 }), await connect(t, mixer, { mix: 1 })];
+		const [admin, musician] = [await connect(t, mixer, { admin: true, mix: 1 }), await connect(t, mixer, { mix: 1 })];
 		await musician.load(levelAddress(1, 1));
 		await admin.load(levelAddress(1, 1));
 		admin.send(levelAddress(1, 1), [3]);

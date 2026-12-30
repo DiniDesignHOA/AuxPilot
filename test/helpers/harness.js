@@ -250,19 +250,18 @@ function upgradeStatus(t, mixer, { path = "/", protocols = [], headers = {}, loc
 
 /**
  * Connect like a browser does.
- * @param {boolean} options.admin - connect like the old admin page
- * @param {boolean} options.panel - connect like the page "All mixes". A password has to be "test-only"
+ * @param {boolean} options.admin - connect like the page "All mixes". A password has to be "test-only"
  * @param {number} options.mix - open this mix
  * @param {string} options.query - names of the device and the page
  * @param {string} options.localAddress - connect from this address
  * @returns client.config is the first message, client.messages all later ones
  */
-async function connect(t, mixer, { admin = false, panel = false, mix, query = "", localAddress } = {})
+async function connect(t, mixer, { admin = false, mix, query = "", localAddress } = {})
 {
 	const url = `ws://${LOCALHOST}:${mixer.httpPort}`;
 	const authorization = "Basic " + Buffer.from("admin:test-only").toString("base64");
-	const socket = admin || panel ?
-		new WebSocket(url + (panel ? "/admin?panel=1" : "/admin"), [(await (await fetch(mixer.url + "/admin/token", { headers: { authorization } })).json()).token]) :
+	const socket = admin ?
+		new WebSocket(url + "/admin", [(await (await fetch(mixer.url + "/admin/token", { headers: { authorization } })).json()).token]) :
 		new WebSocket(`${url}/${query}`, { localAddress });
 	const received = [];
 	const client = {
@@ -366,12 +365,34 @@ async function startExternalDevice(t)
 	return device;
 }
 
+/** Ask for a change like the admin area does. A password has to be "test-only" */
+async function change(mixer, what, request, headers)
+{
+	const authorization = "Basic " + Buffer.from("admin:test-only").toString("base64");
+	const response = await fetch(`${mixer.url}/admin/${what}`, { method: "POST", headers: { "Content-Type": "application/json", authorization, ...headers }, body: JSON.stringify(request) });
+	return { status: response.status, ...response.headers.get("content-type").includes("json") && await response.json() };
+}
+
+/** Read something from the admin area */
+async function readAdmin(mixer, what)
+{
+	const authorization = "Basic " + Buffer.from("admin:test-only").toString("base64");
+	return (await fetch(`${mixer.url}/admin/${what}`, { headers: { authorization } })).json();
+}
+
+/** Change some of the settings on the page "Settings" */
+async function saveSettings(mixer, settings, headers)
+{
+	const { settings: seen } = await readAdmin(mixer, "settings");
+	return change(mixer, "settings", { action: "save", seen, settings: { ...seen, ...settings }, devices: 99 }, headers);
+}
+
 const levelAddress = (channel, aux) => `/Input_Channels/${channel}/Aux_Send/${aux}/send_level`;
 const panAddress = (channel, aux) => `/Input_Channels/${channel}/Aux_Send/${aux}/send_pan`;
 const channelNameAddress = (channel) => `/Input_Channels/${channel}/Channel_Input/name`;
 const auxNameAddress = (aux) => `/Aux_Outputs/${aux}/Buss_Trim/name`;
 
 module.exports = {
-	waitFor, startDesk, startMixer, connect, upgradeStatus, startExternalDevice, freeTcpPort, freeUdpPort,
+	waitFor, startDesk, startMixer, connect, upgradeStatus, change, readAdmin, saveSettings, startExternalDevice, freeTcpPort, freeUdpPort,
 	levelAddress, panAddress, channelNameAddress, auxNameAddress, ALL_RELEASED
 };

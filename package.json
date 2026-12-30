@@ -12,10 +12,7 @@
     "scripts": {
         "start": "node index.js",
         "test": "node --test --test-timeout=300000 \"test/**/*.test.js\"",
-        "mock-desk": "node tools/mock-desk.js",
-        "build:js": "esbuild web/mixer.js --minify --outfile=web/mixer.min.js",
-        "build:css": "esbuild web/mixer.css --minify --outfile=web/mixer.min.css",
-        "build": "npm run build:js && npm run build:css"
+        "mock-desk": "node tools/mock-desk.js"
     },
     "license": "MIT",
     "keywords": [
@@ -25,9 +22,6 @@
         "audio",
         "DiGiCo"
     ],
-    "devDependencies": {
-        "esbuild": "0.28.2"
-    },
     "dependencies": {
         "colortranslator": "^6.1.1",
         "express": "^4.22.1",

@@ -4,7 +4,7 @@ const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { waitFor, startDesk, startMixer } = require("./helpers/harness.js");
+const { waitFor, startDesk, startMixer, change } = require("./helpers/harness.js");
 
 describe("starting while another webmixer is running", { concurrency: true }, () =>
 {
@@ -48,9 +48,9 @@ describe("starting while another webmixer is running", { concurrency: true }, ()
 			}
 			assert.match(problems[0], /AuxPilot can’t save anything in the folder config/);
 			assert.match(mixer.output, /can’t save anything in the folder config/);
-			const refused = await fetch(url + "/api/presets/save-current-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "Show" }) });
+			const refused = await change({ url }, "settings", { action: "language", language: "de" });
 			assert.equal(refused.status, 500);
-			assert.match((await refused.json()).message, /can’t save/);
+			assert.match(refused.message, /can’t save/);
 		}
 	});
 

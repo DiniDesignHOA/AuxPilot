@@ -105,7 +105,7 @@ test("devices that are not registered are ignored", async (t) =>
 	}
 	const desk = await startDesk(t);
 	const mixer = await startMixer(t, desk);
-	const client = await connect(t, mixer, { admin: true });
+	const client = await connect(t, mixer, { admin: true, mix: 1 });
 
 	stranger.send(mixer, levelAddress(1, 1), [0]);
 	stranger.send(mixer, channelNameAddress(1), ["Hacked"]);
@@ -114,9 +114,10 @@ test("devices that are not registered are ignored", async (t) =>
 	await waitFor(() => mixer.output.includes("not registered"), "the warning in the log");
 
 	//anything that got through would have arrived before this one
-	desk.command(`set ${levelAddress(2, 2)} -8`);
-	await client.waitForMessage(levelAddress(2, 2), [-8]);
-	assert.deepEqual(client.messages.map((msg) => msg.address).filter((address) => !/stereo_mode$|^\/Snapshot/.test(address)), [levelAddress(2, 2)]);
+	desk.command(`set ${levelAddress(2, 1)} -8`);
+	await client.waitForMessage(levelAddress(2, 1), [-8]);
+	assert.deepEqual(client.messages.map((msg) => msg.address).filter((address) => !/stereo_mode$|^\/Snapshot/.test(address)), [levelAddress(2, 1)]);
+	assert.ok(!client.config.channels.some(({ label }) => label === "Hacked"));
 	assert.deepEqual(desk.changes, []);
 	assert.equal(client.closed, false);
 	assert.equal(mixer.output.split("not registered").length, 2, "one warning per device is enough");

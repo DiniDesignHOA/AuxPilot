@@ -51,6 +51,7 @@ async function start(t, { password = true } = {})
 	const admin = await connect(t, mixer, { admin: true });
 	for(let aux = 1; aux <= 3; aux++)
 	{
+		admin.openMix(aux);
 		for(let channel = 1; channel <= 4; channel++)
 		{
 			await admin.load(levelAddress(channel, aux));
@@ -106,17 +107,17 @@ describe("everything a browser can send", { concurrency: 3 }, () =>
 		assert.deepEqual(desk.changes, []);
 	});
 
-	test("the old admin area changes nothing", async (t) =>
+	test("the admin without an open mix changes nothing", async (t) =>
 	{
 		const { desk, send, join } = await start(t);
-		await send(await join({ admin: true, mix: 3 }), forbidden(1, 3, [...changeAll(1), ...changeAll(2), ...changeAll(3)]));
+		await send(await join({ admin: true }), forbidden(1, 3, [...changeAll(1), ...changeAll(2), ...changeAll(3)]));
 		assert.deepEqual(desk.changes, []);
 	});
 
 	test("the admin on the page with all mixes: level and pan of the open mix, also where musicians may not", async (t) =>
 	{
 		const { desk, send, join } = await start(t);
-		const client = await join({ panel: true, mix: 3 });
+		const client = await join({ admin: true, mix: 3 });
 		await send(client, forbidden(1, 3, [...changeAll(1), ...changeAll(2)]));
 		assert.deepEqual(desk.changes, []);
 		client.openMix(3);
@@ -131,7 +132,7 @@ describe("everything a browser can send", { concurrency: 3 }, () =>
 	test("without a password nobody changes anything from the admin area, not even on this computer", async (t) =>
 	{
 		const { desk, send, join } = await start(t, { password: false });
-		const client = await join({ panel: true, mix: 3 });
+		const client = await join({ admin: true, mix: 3 });
 		await send(client, [...changeAll(3), ...forbidden(1, 3)]);
 		assert.deepEqual(desk.changes, []);
 		client.openMix(3);

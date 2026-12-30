@@ -171,7 +171,7 @@ describe("musicians while the admin changes something", { concurrency: true }, (
 		assert.deepEqual(desk.changes.slice(before), [{ address: marker, args: [value] }]);
 	}
 
-	test("every mix has its own channels, also for a page that asks for others, and for the old one", async (t) =>
+	test("every mix has its own channels, also for a page that asks for others", async (t) =>
 	{
 		const { desk, mixer, admin } = await start(t);
 		await admin.post({ action: "channels", mix: 3, show: [2], hide: [1] });

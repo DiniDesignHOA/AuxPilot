@@ -229,7 +229,7 @@ export function createAllMixes(number)
 			setTimeout(start, TOKEN_AGAIN_AFTER);
 			return;
 		}
-		connection = connect(`ws://${location.host}/admin?panel=1&device=${deviceName()}&page=${randomName()}`, {
+		connection = connect(`ws://${location.host}/admin?device=${deviceName()}&page=${randomName()}`, {
 			protocols: [token],
 			onMessage(message)
 			{

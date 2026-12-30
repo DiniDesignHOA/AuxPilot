@@ -4,7 +4,7 @@ const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { waitFor, startDesk, startMixer, connect, levelAddress } = require("./helpers/harness.js");
+const { waitFor, startDesk, startMixer, connect } = require("./helpers/harness.js");
 
 const PANEL = path.join(__dirname, "..", "admin", "panel");
 const STATE = {
@@ -108,23 +108,5 @@ describe("overview of the admin area", { concurrency: true }, () =>
 				assert.ok(preloaded.includes(name), `${name} in ${file}`);
 			}
 		}
-	});
-
-	test("the old admin area shows names without sending them, everything else still works", async (t) =>
-	{
-		const desk = await startDesk(t);
-		const mixer = await startMixer(t, desk, { state: STATE });
-		assert.match(await (await fetch(mixer.url + "/classic/admin")).text(), /action="\/classic\/admin"/);
-		const saved = await fetch(mixer.url + "/classic/admin", { method: "POST", body: new URLSearchParams([
-			["server_port", mixer.httpPort], ["osc_port", mixer.oscPort], ["desk_ip", "127.0.0.1"], ["desk_port", desk.port],
-			...[false, true, true].flatMap((enabled) => [["auxEnabled[]", enabled], ["auxColour[]", "#112233"], ["auxIcon[]", ""], ["auxName[]", "Other"]]),
-			...[1, 2, 3, 4].map((channel) => ["channelName[]", `Other ${channel}`])
-		]) });
-		assert.equal(saved.status, 200);
-		assert.deepEqual((await read(mixer)).mixes.map((mix) => mix.isReleased), [false, true, true]);
-		const client = await connect(t, mixer, { mix: 2 });
-		await client.load(levelAddress(1, 2)); //whatever was sent before has arrived by now
-		assert.deepEqual(desk.changes, []);
-		assert.ok(client.config.channels.every((channel) => !channel.label.startsWith("Other")));
 	});
 });

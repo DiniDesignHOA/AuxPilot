@@ -220,7 +220,7 @@ describe("changing the language, the server", { concurrency: 4 }, () =>
 	test("everybody gets it at once without a new connection, the desk notices nothing, it stays after a restart", async (t) =>
 	{
 		const desk = await startDesk(t), mixer = await startMixer(t, desk, { env });
-		const musician = await connect(t, mixer, { mix: 1 }), admin = await connect(t, mixer, { panel: true, mix: 1 });
+		const musician = await connect(t, mixer, { mix: 1 }), admin = await connect(t, mixer, { admin: true, mix: 1 });
 		await musician.load(levelAddress(1, 1));
 		assert.equal(musician.config.language, "de");
 		//what is asked by the way is over

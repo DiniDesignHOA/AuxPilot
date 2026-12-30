@@ -107,7 +107,7 @@ verwenden oder es bis zum nächsten Neustart des Computers erlauben: `sudo sysct
 ## Umstieg von OSCWebMixer2
 
 Start, Docker und der Ordner `config` bleiben gleich. Das Original kann seine Dateien weiterhin lesen, ein Zurückwechseln
-ist also möglich. Vor der ersten Änderung legt AuxPilot eine Kopie an. Die alte Oberfläche gibt es weiter unter `/classic`.
+ist also möglich. Vor der ersten Änderung legt AuxPilot eine Kopie an.
 
 ## Fragen
 

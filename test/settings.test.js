@@ -171,9 +171,6 @@ describe("changing the connection", { concurrency: 3 }, () =>
 			assert.match(answer.errors[field], /belegt/);
 		}
 		await assert.rejects(fetch(`http://127.0.0.1:${free}/alive`), "the other new port is closed again");
-		//the same in the old admin area
-		const form = await fetch(mixer.url + "/classic/admin", { method: "POST", body: new URLSearchParams({ server_port: webPort, osc_port: mixer.oscPort, desk_ip: "127.0.0.1", desk_port: desk.port }) });
-		assert.equal(form.status, 409);
 		assert.deepEqual(readFiles(mixer), before);
 		assert.equal(mixer.exited, false);
 		assert.equal(musician.closed, false);

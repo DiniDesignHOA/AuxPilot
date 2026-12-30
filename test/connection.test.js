@@ -2,7 +2,7 @@
 
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
-const { waitFor, startDesk, startMixer, connect, levelAddress } = require("./helpers/harness.js");
+const { waitFor, startDesk, startMixer, connect, saveSettings, levelAddress } = require("./helpers/harness.js");
 
 //most of the time is spent waiting, so run these side by side
 describe("connection to the desk", { concurrency: true }, () =>
@@ -114,9 +114,7 @@ describe("connection to the desk", { concurrency: true }, () =>
 	{
 		const [first, second] = [await startDesk(t, { channels: 4 }), await startDesk(t, { channels: 7 })];
 		const mixer = await startMixer(t, first);
-		await fetch(mixer.url + "/admin", { method: "POST", body: new URLSearchParams({
-			server_port: mixer.httpPort, osc_port: mixer.oscPort, desk_ip: " 127.0.0.1 ", desk_port: second.port
-		}) });
+		await saveSettings(mixer, { deskAddress: " 127.0.0.1 ", deskPort: second.port });
 		await mixer.ready(2);
 		assert.equal((await connect(t, mixer)).config.channels.length, 7);
 		assert.equal(mixer.readConfig("global.json").desk.ip, "127.0.0.1");

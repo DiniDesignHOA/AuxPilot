@@ -2,7 +2,7 @@
 
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
-const { waitFor, startDesk, startMixer, connect, levelAddress, panAddress, channelNameAddress, auxNameAddress } = require("./helpers/harness.js");
+const { waitFor, startDesk, startMixer, connect, change, readAdmin, levelAddress, panAddress, channelNameAddress, auxNameAddress } = require("./helpers/harness.js");
 
 //aux 1 is mono and released, aux 2 is not released, aux 3 is stereo and released. Channel 2 is hidden
 const STATE = {
@@ -46,7 +46,7 @@ describe("rights of musicians", { concurrency: true }, () =>
 		const mixer = await startMixer(t, desk, { state: null });
 		const client = await connect(t, mixer, { mix: 1 });
 		assert.deepEqual(client.config.aux, []);
-		assert.deepEqual((await (await fetch(mixer.url + "/aux")).json()).map((aux) => aux.enabled), [false, false, false]);
+		assert.deepEqual((await readAdmin(mixer, "overview")).mixes.map((mix) => mix.isReleased), [false, false, false]);
 		client.send(levelAddress(1, 1) + "/?");
 		client.send(levelAddress(1, 1), [0]);
 		await waitFor(() => mixer.output.includes("Refused"), "the refusal in the log");
@@ -73,8 +73,9 @@ describe("rights of musicians", { concurrency: true }, () =>
 		const desk = await startDesk(t);
 		const mixer = await startMixer(t, desk, { state: STATE });
 		const admin = await connect(t, mixer, { admin: true });
-		for(const address of [levelAddress(1, 2), levelAddress(1, 3), panAddress(1, 3), levelAddress(2, 1)])
+		for(const [mix, address] of [[2, levelAddress(1, 2)], [3, levelAddress(1, 3)], [3, panAddress(1, 3)], [1, levelAddress(2, 1)]])
 		{
+			admin.openMix(mix);
 			await admin.load(address); //so the server knows them and could give them away
 		}
 		const client = await connect(t, mixer, { mix: 1 });
@@ -152,7 +153,7 @@ describe("rights of musicians", { concurrency: true }, () =>
 	{
 		const desk = await startDesk(t);
 		const mixer = await startMixer(t, desk, { state: STATE });
-		const admin = await connect(t, mixer, { admin: true });
+		const admin = await connect(t, mixer, { admin: true, mix: 1 });
 		await admin.load(panAddress(1, 1));
 		await expectRefused(await connect(t, mixer, { mix: 1 }), desk, [[panAddress(1, 1), [0]]]);
 
@@ -228,12 +229,13 @@ describe("rights of musicians", { concurrency: true }, () =>
 		}] });
 		const client = await connect(t, mixer, { mix: 1 });
 		await client.load(levelAddress(1, 1));
-		const response = fetch(mixer.url + "/api/presets/1/load", { method: "POST" });
-		const sending = setInterval(() => client.closed || client.send(levelAddress(1, 1), [Math.random() * -50]), 1);
-		await response;
-		const count = await waitFor(() => client.closed && desk.changes.length + 1, "the browser to be disconnected");
-		clearInterval(sending);
+		const { key } = await readAdmin(mixer, "presets/1");
+		const response = change(mixer, "presets", { action: "load", uuid: "1", key, devices: 1, losing: 1, onlyFitting: true });
+		const sending = setInterval(() => client.send(levelAddress(1, 1), [Math.random() * -50]), 1);
+		assert.equal((await response).status, 200);
+		const count = await waitFor(() => client.config.aux.length === 0 && desk.changes.length + 1, "the new settings");
 		await new Promise((resolve) => setTimeout(resolve, 200));
+		clearInterval(sending);
 		assert.ok(desk.changes.length + 1 - count <= 1);
 		assert.deepEqual((await connect(t, mixer, { mix: 1 })).config.aux, []);
 	});
@@ -259,7 +261,7 @@ describe("rights of musicians", { concurrency: true }, () =>
 	{
 		const desk = await startDesk(t);
 		const mixer = await startMixer(t, desk, { env: { ADMIN_PASSWORD: "test-only" }, state: STATE, mixes: { mixes: { 1: { maxLevel: -5 } } } });
-		const admin = await connect(t, mixer, { panel: true, mix: 2 });
+		const admin = await connect(t, mixer, { admin: true, mix: 2 });
 		assert.equal(admin.config.aux.length, 3);
 		await admin.load(levelAddress(2, 2));
 		await expectRefused(admin, desk, [[levelAddress(2, 2), [11]], ["/Snapshots/Current_Snapshot", [2]], [auxNameAddress(1), ["x"]]], levelAddress(4, 2));

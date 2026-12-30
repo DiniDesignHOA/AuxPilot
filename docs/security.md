@@ -18,7 +18,7 @@ area always needs a password. The same is true when you put a proxy in front of 
 
 ## What a browser can change on the console
 
-| Message | Musician | Admin, page "All mixes" | Everybody else in the admin area, or without a password |
+| Message | Musician | Admin, page "All mixes" | Admin area without a password |
 |---|---|---|---|
 | Level of a send | open mix, visible channels, up to the limit | open mix, all channels, no limit | no |
 | Pan of a send | the same, only in stereo mixes | the same, only in stereo mixes | no |
@@ -26,8 +26,7 @@ area always needs a password. The same is true when you put a proxy in front of 
 | Turn off a send | no | no | no |
 | Names, faders, mutes, EQ, snapshots, sessions, anything else | no | no | no |
 
-"Without a password" means the admin area. Musicians never need one. The old interface at `/classic` has the same rights as the new one, its admin
-area at `/classic/admin` changes no levels. `test/allMessages.test.js` tries all of this and compares it with what the console received.
+Musicians never need a password. `test/allMessages.test.js` tries all of this and compares it with what the console received.
 Plugins and *other devices* are not browsers and can do more, see below.
 
 ## Rights, limits and files
@@ -46,8 +45,6 @@ Plugins and *other devices* are not browsers and can do more, see below.
   If the chosen network is missing, AuxPilot says so and uses no other one. When it comes back, everything goes on by itself.
   The environment variable `BIND_ADDRESS` limits everything to one address and is stronger than the settings.
   Locked out? Start AuxPilot with `BIND_ADDRESS=0.0.0.0` and choose another network.
-* **Interfaces**: Musicians open the address of the server (`/`). The interface of the original stays
-  available at `/classic`, with the same rights.
 * **All mixes**: the page "All mixes" in the admin area changes levels and pans of every mix, also of locked mixes, hidden
   channels and above the level limit. It needs a password, even on the computer AuxPilot runs on. Without one it only
   shows the mixes. Nothing but levels and pans can be sent from there.

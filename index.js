@@ -6,7 +6,6 @@ const http = require('http');
 const webSocket = require("ws");
 const fs = require('fs');
 const net = require('net');
-const crypto = require('crypto');
 const { isDeepStrictEqual } = require('util');
 const dns = require('dns/promises');
 
@@ -260,7 +259,7 @@ function isReleased(aux)
 
 /**
  * The selection of the original, the same for all mixes. It applies to a mix until it gets its own one.
- * Channels are visible unless they are disabled in the old admin area.
+ * Channels are visible unless they are disabled there.
  * @param {number} channel
  */
 function isChannelEnabled(channel)
@@ -331,7 +330,7 @@ function mayUseSend(socket, send)
 			return false;
 		}
 		//values are only changed on the page "All mixes", in the mix that is open there, and only with a password
-		return socket.isPanel ? socket.mix === send.aux && (send.isQuery || adminAuth.passwordSet) : send.isQuery;
+		return socket.mix === send.aux && (send.isQuery || adminAuth.passwordSet);
 	}
 	return socket.mix === send.aux && isReleased(send.aux) && isChannelVisible(send.aux, send.channel) &&
 		(send.parameter == "level" || isStereo(send.aux));
@@ -344,12 +343,12 @@ function mayUseSend(socket, send)
  */
 function mayReceive(socket, address)
 {
-	if(socket.isPanel)
+	if(socket.isAdmin)
 	{
 		const { aux } = parseSend(address) ?? parseSendState(address) ?? {};
 		return address == "/SnapshotName" || (aux !== undefined && aux === socket.mix); //names come with pushConfig()
 	}
-	if(socket.isAdmin || address == "/SnapshotName")
+	if(address == "/SnapshotName")
 	{
 		return true;
 	}
@@ -391,7 +390,7 @@ function buildConfig(isAdmin, snapshot = currentSnapshotName)
 		let auxModes = cache.get("/Console/Aux_Outputs/modes").args;
 		for(const index of auxModes.keys())
 		{
-			//skip auxes whose name hasn't arrived from the desk yet (matches the /aux route)
+			//skip auxes whose name hasn't arrived from the desk yet
 			if(!cache.has(`/Aux_Outputs/${index+1}/Buss_Trim/name`))
 			{
 				continue;
@@ -786,17 +785,15 @@ let isConnecting = false;
  * anything applies. So when something fails, everything goes on as before.
  * Nothing but the questions we always ask when connecting goes to the desk.
  * @param {object} nextConfig - content of global.json
- * @param {object} [options]
- * @param {number} [options.reads] - snapshotReadsPerSecond
- * @param {boolean} [options.switchOn] - switchOnSends
- * @param {import("./lib/network.js").Networks} [options.nextNetworks]
- * @param {object} [options.state] - content of state.json
- * @param {boolean} [options.isRestoring] - back to the previous settings
- * @param {boolean} [options.reconnect] - also when neither the desk nor the OSC port changes
- * @returns {Promise<boolean>} whether the port of the web server has changed
+ * @param {object} options
+ * @param {number} options.reads - snapshotReadsPerSecond
+ * @param {boolean} options.switchOn - switchOnSends
+ * @param {import("./lib/network.js").Networks} options.nextNetworks
+ * @param {boolean} options.isRestoring - back to the previous settings
+ * @param {boolean} options.reconnect - also when neither the desk nor the OSC port changes
  * @throws {Refusal}
  */
-async function changeConnection(nextConfig, { reads = snapshotReadsPerSecond, switchOn = switchOnSends, nextNetworks = networks, state, isRestoring = false, reconnect = true } = {})
+async function changeConnection(nextConfig, { reads, switchOn, nextNetworks, isRestoring, reconnect })
 {
 	if(isConnecting)
 	{
@@ -853,7 +850,7 @@ async function changeConnection(nextConfig, { reads = snapshotReadsPerSecond, sw
 				snapshotReadsPerSecond: reads
 			};
 		}
-		configManager.saveConnection({ config: nextConfig, state, snapshotReadsPerSecond: reads, switchOnSends: switchOn, networks: nextNetworks, previousSettings: nextPrevious });
+		configManager.saveConnection({ config: nextConfig, snapshotReadsPerSecond: reads, switchOnSends: switchOn, networks: nextNetworks, previousSettings: nextPrevious });
 		previousSettings = nextPrevious;
 	}
 	catch(err)
@@ -878,11 +875,6 @@ async function changeConnection(nextConfig, { reads = snapshotReadsPerSecond, sw
 	switchOnSends = switchOn;
 	networks = nextNetworks;
 	logger.setDebug(config.debug);
-	if(state)
-	{
-		currentState = state;
-		channelUndo = null;
-	}
 	if(reads !== snapshotReadsPerSecond)
 	{
 		refresh.stop();
@@ -907,7 +899,6 @@ async function changeConnection(nextConfig, { reads = snapshotReadsPerSecond, sw
 	{
 		moveWebServer(nextServer);
 	}
-	return nextServer !== null;
 }
 
 /** whether other settings mean another connection to the desk */
@@ -1206,7 +1197,7 @@ function startServer()
 
 	// Everything that belongs to the admin area needs the password and must not be cached.
 	// The admin files are kept outside of /web, so the static files below can't expose them.
-	app.use(["/admin", "/admin.html", "/admin.js", "/admin.css", "/classic/admin", "/config", "/aux", "/channels", "/api"], (req, res, next) => {
+	app.use("/admin", (req, res, next) => {
 		res.set({ "Cache-Control": "no-store", "X-Frame-Options": "DENY" });
 		next();
 	}, adminAuth.middleware);
@@ -1221,11 +1212,6 @@ function startServer()
 
 	// Tell express to use all the static files in /web
 	app.use("/", express.static(__dirname + "/web"));
-
-	// Tell express that we are expecting post data
-	app.use(express.urlencoded({
-		extended: true
-	}));
 
 	//uploaded presets are bigger than everything else
 	app.use('/admin/presets', express.json({ limit: 2 * presetFiles.MAX_FILE_SIZE }), (err, req, res, next) => {
@@ -1254,82 +1240,8 @@ function startServer()
 	server.listen(config.server.port, bindAddress || undefined);
 	startWebSocketServer();
 
-	//when a post request occurs in the admin area
-	app.post(['/admin', '/classic/admin'], async (req, res) => {
-		const { body } = req;
-		const { settings, errors } = connectionSettings.readSettings({
-			deskAddress: body.desk_ip, deskPort: body.desk_port, webPort: body.server_port, oscPort: body.osc_port,
-			debug: body.debug == "debug", snapshotReadsPerSecond, switchOnSends,
-			musiciansNetwork: networks.musicians, consoleNetwork: networks.console,
-			devices: (body.externalName ?? []).map((name, x) => ({
-				name, address: body.externalIP?.[x], port: body.externalReceive?.[x],
-				receives: body.externalBroadcast?.[x] == "true", receivesOwn: body.externalLoopback?.[x] == "true"
-			}))
-		}, listOwnAddresses(), networks, isOfflineMode);
-		if(Object.keys(errors).length > 0)
-		{
-			return res.status(400).type("text").send(Object.entries(errors).map(([field, message]) => `${field}: ${message}`).join("\n"));
-		}
-		const nextConfig = connectionSettings.toConfig(settings, config);
-
-		const state = { ...currentState };
-		if (body.auxEnabled && body.auxColour && body.auxIcon) {
-			state.auxes = body.auxEnabled.map((enabledValue, index) => ({
-				enabled: enabledValue === "true",
-				colour: body.auxColour[index],
-				icon: body.auxIcon[index]
-			}));
-		}
-
-		if(body.channelEnabled && body.channelOrder && body.channelIcon)
-		{
-			state.channels = body.channelEnabled.map((enabledValue, index) => ({
-				enabled: enabledValue === "true",
-				displayOrder: parseInt(body.channelOrder[index]) || index,
-				title: body.sectionTitle ? body.sectionTitle[index] : "",
-				icon: body.channelIcon ? body.channelIcon[index] : ""
-			}))
-		}
-
-		//names are not sent to the desk any more. They only change what webmixer shows
-
-		const reconnect = needsReconnect(describeConnection(), settings);
-		let hasMoved;
-		try
-		{
-			hasMoved = await changeConnection(nextConfig, { state, reconnect });
-		}
-		catch(err)
-		{
-			logger.error(err instanceof Refusal || err.code === "NOT_SAVED" ? err.message : err.stack);
-			return res.status(err.status ?? 500).type("text").send(explainError(err, err instanceof Refusal ? err.message : texts.text("server.failed")));
-		}
-		logger.info("Configuration updated via web interface.");
-
-		//force webmixer client and admin connections to reload
-		closeAllWebsocketConnections();
-		if(loaded)
-		{
-			startPriming(); //for mixes and channels that have just been released
-		}
-
-		if(hasMoved)
-		{
-			//respond with redirection to the new port
-			res.send(`<script>document.location.href="${getServerURL()}/admin";</script>`);
-			return;
-		}
-
-		res.sendFile(__dirname + "/admin/admin.html");
-	});
-
-	//the interface of the original
-	app.get('/classic', (req, res) => {
-		res.sendFile(__dirname + "/web/classic.html");
-	});
-
 	//when a get request occurs in the admin area
-	app.get(['/admin', '/admin.html'], (req, res) => {
+	app.get('/admin', (req, res) => {
 		res.type("html").send(texts.fillPage(addVersion(fs.readFileSync(__dirname + "/admin/panel/index.html", "utf-8"), readVersion(__dirname))));
 	});
 	app.use('/admin/panel', express.static(__dirname + "/admin/panel", { index: false, cacheControl: false }));
@@ -1402,240 +1314,9 @@ function startServer()
 		res.send(presetFiles.writeFile(preset));
 	}));
 
-	//the admin area of the original
-	app.get('/classic/admin', (req, res) => {
-		res.sendFile(__dirname + "/admin/admin.html");
-	});
-	app.get('/admin.js', (req, res) => {
-		res.sendFile(__dirname + "/admin/admin.js");
-	});
-	app.get('/admin.css', (req, res) => {
-		res.sendFile(__dirname + "/admin/admin.css");
-	});
-
 	//the admin page needs this token to open its web socket
 	app.get('/admin/token', (req, res) => {
 		res.json({ token: adminAuth.token });
-	});
-
-	//provide the current config to the admin area when it has been requested by ajax.
-	app.get('/config', (req, res) => {
-		res.json({ ...config, server: { ...config.server, ip: listUsedCards("musicians")[0]?.address }, adminPasswordSet: adminAuth.passwordSet });
-	});
-
-	app.get('/api/presets', (req, res) => {
-		let presets = configManager.getPresets()
-
-		res.json(presets.map(p => ({
-			uuid: p.uuid,
-			name: p.name,
-			lastChanged: p.lastChanged
-		})));
-	});
-
-	app.post('/api/presets/:uuid/load', (req, res) => {
-		try {
-			const { uuid } = req.params;
-
-			const preset = configManager.getPresetById(uuid);
-
-			if (!preset) {
-				return res.status(404).json({
-					success: false,
-					message: `Preset with ID "${uuid}" not found.`
-				});
-			}
-
-			if(configManager.getFullPresets().find((candidate) => candidate.uuid === uuid)?.extra)
-			{
-				//it was made for certain mixes and channels. What doesn't fit to the desk stays as it is
-				loadPreset(uuid);
-			}
-			else
-			{
-				//the other settings stay, so without the desk its names are missing in the backup, but nothing else
-				const backup = loaded ? presetFiles.captureAutomatic(describeSettings()) :
-					{ ...structuredClone(currentState), uuid: crypto.randomUUID(), name: texts.text("presets.automatic"), isAutomatic: true, lastChanged: new Date().toISOString() };
-				const others = configManager.getFullPresets().filter(({ isAutomatic }) => !isAutomatic);
-				configManager.saveFullPresets([...others, backup], { state: preset });
-				currentState = structuredClone(preset);
-				revision++;
-				channelUndo = null;
-			}
-			closeAllWebsocketConnections();
-			if(loaded)
-			{
-				startPriming();
-			}
-
-			res.json({
-				success: true,
-				message: `Preset "${preset.name}" loaded successfully.`,
-				state: currentState
-			});
-		} catch (err) {
-			logger.error(`Error loading preset: ${err}`);
-			res.status(err.status ?? 500).json({
-				success: false,
-				message: err instanceof Refusal ? err.message : explainError(err, "An internal server error occurred.")
-			});
-		}
-	});
-
-	app.post('/api/presets/save-current-state', (req, res) => {
-		try {
-			const { name } = req.body;
-
-			if (!name || name.trim() === "") {
-				return res.status(400).json({ success: false, message: "Preset name is required." });
-			}
-
-			if(configManager.getPresetByName(name))
-			{
-				return res.status(409).json({ success: false, message: `A preset named '${name}' already exists.` });
-			}
-			const { extra, ...newPreset } = loaded ? presetFiles.capture(describeSettings(), name) :
-				{ ...structuredClone(currentState), uuid: crypto.randomUUID(), name, lastChanged: new Date().toISOString() };
-			configManager.saveFullPresets([...configManager.getFullPresets(), { ...newPreset, extra }]);
-			revision++;
-
-			res.status(201).json({
-				success: true,
-				message: "Preset saved successfully.",
-				preset: newPreset
-			});
-		} catch (err) {
-			logger.error(`Error saving preset: ${err}`);
-			res.status(err.status ?? 500).json({
-				success: false,
-				message: err instanceof Refusal ? err.message : explainError(err, "An internal server error occurred.")
-			});
-		}
-	});
-
-	app.delete('/api/presets/:uuid', (req, res) => {
-		try {
-			const { uuid } = req.params;
-			const presets = configManager.getFullPresets();
-			if(!presets.some((preset) => preset.uuid === uuid))
-			{
-				return res.status(404).json({ success: false, message: `Preset with UUID "${uuid}" not found.` });
-			}
-			configManager.saveFullPresets(presets.filter((preset) => preset.uuid !== uuid));
-			revision++;
-
-			res.json({ 
-				success: true, 
-				message: "Preset deleted successfully." 
-			});
-
-		} catch (err) {
-			logger.error(`Error deleting preset: ${err}`);
-			res.status(500).json({ 
-				success: false, 
-				message: explainError(err, "Failed to delete preset.")
-			});
-		}
-	});
-
-	app.get('/api/presets/:uuid/download', (req, res) => {
-		try {
-			const { uuid } = req.params;
-			const preset = configManager.getPresetById(uuid);
-
-			if (!preset) {
-				return res.status(404).json({ success: false, message: "Preset not found." });
-			}
-
-			const filename = `${preset.name.replace(/\s+/g, '_')}.json`;
-			res.setHeader('Content-Type', 'application/json');
-			res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-
-			res.send(JSON.stringify(preset, null, 4));
-		} catch (err) {
-			res.status(500).send("Error generating download.");
-		}
-	});
-
-	//provide the current config for the auxilaries
-	app.get('/aux', (req, res) => {
-		let auxDetails = [];
-
-		if(cache.has("/Console/Aux_Outputs/modes"))
-		{
-			let auxModes = cache.get("/Console/Aux_Outputs/modes").args;
-			for(let i=0; i<auxModes.length; i++)
-			{
-				if(!cache.has(`/Aux_Outputs/${i+1}/Buss_Trim/name`))
-				{
-					continue;
-				}
-
-				let colour = generateColour(auxModes.length, i);
-				let icon = "";
-				if(currentState.auxes && currentState.auxes[i])
-				{
-					if(currentState.auxes[i].colour != undefined)
-					{
-						colour = currentState.auxes[i].colour;
-					}
-					if(currentState.auxes[i].icon != undefined)
-					{
-						icon = currentState.auxes[i].icon;
-					}
-				}
-				auxDetails.push({
-					"enabled": isReleased(i + 1),
-					"name": cache.get(`/Aux_Outputs/${i+1}/Buss_Trim/name`).args[0],
-					"colour": colour,
-					"icon": icon
-				});
-			}
-		}
-		res.json(auxDetails);
-	});
-
-	//provide the current config for the channels
-	app.get('/channels', (req, res) => {
-
-		let channelDetails = [];
-		if(cache.has("/Console/Input_Channels"))
-		{
-			for(let i=0; i<cache.get("/Console/Input_Channels").args[0]; i++)
-			{
-				if(!cache.has(`/Input_Channels/${i+1}/Channel_Input/name`))
-				{
-					continue;
-				}
-
-				let order = i + 1;
-				let title = "";
-				let icon = "";
-				if(currentState.channels && currentState.channels[i])
-				{
-					if(currentState.channels[i].displayOrder != undefined)
-					{
-						order = currentState.channels[i].displayOrder;
-					}
-					if(currentState.channels[i].title != undefined)
-					{
-						title = currentState.channels[i].title;
-					}
-					if(currentState.channels[i].icon != undefined)
-					{
-						icon = currentState.channels[i].icon;
-					}
-				}
-				channelDetails.push({
-					"enabled": isChannelEnabled(i + 1),
-					"name": cache.get(`/Input_Channels/${i+1}/Channel_Input/name`).args[0],
-					"order": order,
-					"title": title,
-					"icon": icon
-				});
-			}
-		}
-		res.json(channelDetails);
 	});
 }
 
@@ -1711,8 +1392,6 @@ function startWebSocketServer() {
 	wss.on("connection", function(socket, req)
 	{
 		socket.isAdmin = isAdminSocket(req);
-		//the page "All mixes". The old admin area opens the same connection without a query
-		socket.isPanel = socket.isAdmin && new URLSearchParams(req.url.split("?")[1]).has("panel");
 		identify(socket, req);
 
 		//the mix a musician has opened
@@ -1787,7 +1466,7 @@ function readClaim(socket, data)
  * outdated. The clocks of browser and server differ, so the fastest message is what others are
  * compared with.
  * @param {WebSocket} socket
- * @param {{at: number, args: Array}} msg - "at" is the time of the browser. Older pages don't send it
+ * @param {{at: number, args: Array}} msg - "at" is the time of the browser
  * @returns {boolean} whether it is a change that must not be used any more
  */
 function isTooLate(socket, msg)
@@ -1864,16 +1543,11 @@ function pushConfig()
 	const configs = [buildConfig(false), buildConfig(true)], settings = [buildSettings(false), buildSettings(true)];
 	for(const connection of connections)
 	{
-		if(connection.isAdmin && !connection.isPanel)
-		{
-			connection.close(); //the old admin area loads its form again then
-			continue;
-		}
-		if(connection.mix && !connection.isPanel && !isReleased(connection.mix))
+		if(connection.mix && !connection.isAdmin && !isReleased(connection.mix))
 		{
 			connection.mix = null;
 		}
-		const kind = connection.isPanel ? 1 : 0;
+		const kind = connection.isAdmin ? 1 : 0;
 		if(connection.readyState === webSocket.OPEN && connection.lastConfig !== settings[kind])
 		{
 			connection.lastConfig = settings[kind];
@@ -1956,9 +1630,9 @@ function sendExampleMeters(meters)
 	for(const connection of connections)
 	{
 		//a slow device skips some
-		if(connection.mix && (connection.isPanel || isReleased(connection.mix)) && connection.readyState === webSocket.OPEN && connection.bufferedAmount === 0)
+		if(connection.mix && (connection.isAdmin || isReleased(connection.mix)) && connection.readyState === webSocket.OPEN && connection.bufferedAmount === 0)
 		{
-			connection.send(connection.isPanel ? all : readMessage(connection.mix));
+			connection.send(connection.isAdmin ? all : readMessage(connection.mix));
 		}
 	}
 }
@@ -2031,7 +1705,7 @@ function handleBrowserMessage(socket, data)
 
 	if(msg?.mix !== undefined)
 	{
-		const released = Number.isInteger(msg.mix) && (socket.isPanel ? msg.mix >= 1 && msg.mix <= countAuxes() : isReleased(msg.mix));
+		const released = Number.isInteger(msg.mix) && (socket.isAdmin ? msg.mix >= 1 && msg.mix <= countAuxes() : isReleased(msg.mix));
 		const old = socket.mix;
 		socket.mix = released ? msg.mix : null;
 		if(old && !connections.some(({ mix }) => mix === old))
@@ -2511,7 +2185,7 @@ function handleOSC(port)
 		const renamedMix = /^\/Aux_Outputs\/(\d+)\/Buss_Trim\/name$/.exec(oscMsg.address);
 		const renamedChannel = /^\/Input_Channels\/(\d+)\/Channel_Input\/name$/.exec(oscMsg.address);
 		if(loaded && (mixSettings[renamedMix?.[1]]?.name || channelSettings[renamedChannel?.[1]]?.ownName ||
-			((renamedMix || renamedChannel) && connections.some(({ isPanel }) => isPanel))))
+			((renamedMix || renamedChannel) && connections.some(({ isAdmin }) => isAdmin))))
 		{
 			//devices remember their mix by its name on the desk, and the one of a channel suggests its look
 			pushConfig();
@@ -2961,7 +2635,7 @@ function askForSendStates(limit)
 	const open = connections.filter(({ mix }) => mix);
 	const released = Array.from({ length: countAuxes() }, (_, i) => i + 1).filter(isReleased);
 	//the admin sees all channels
-	const isForAdmin = (aux) => open.some(({ mix, isPanel }) => isPanel && mix === aux);
+	const isForAdmin = (aux) => open.some(({ mix, isAdmin }) => isAdmin && mix === aux);
 	const list = (aux) => isForAdmin(aux) ? Array.from({ length: cache.get("/Console/Input_Channels").args[0] }, (_, i) => i + 1) : listVisibleChannels(aux);
 	return askForOptional([...new Set([...open.map(({ mix }) => mix), ...released])].flatMap((aux) => list(aux).map((channel) => getStateAddress(channel, aux))), limit);
 }

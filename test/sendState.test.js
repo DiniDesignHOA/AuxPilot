@@ -53,7 +53,7 @@ describe("a send that is off on the desk", { concurrency: true }, () =>
 		const desk = await startDesk(t);
 		desk.command(`set ${onAddress(1, 1)} 0`);
 		const mixer = await startMixer(t, desk, { state: STATE });
-		const [musician, admin] = [await connect(t, mixer, { mix: 1 }), await connect(t, mixer, { admin: true })];
+		const [musician, admin] = [await connect(t, mixer, { mix: 1 }), await connect(t, mixer, { admin: true, mix: 1 })];
 		await waitFor(() => offOf(musician).length === 1, "the state");
 		const asked = () => desk.received.filter(({ address }) => address === onAddress(1, 1) + "/?").length;
 		const before = asked();

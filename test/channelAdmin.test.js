@@ -88,7 +88,7 @@ describe("settings of the channels", { concurrency: true }, () =>
 		assert.deepEqual(desk.changes, []);
 	});
 
-	test("titles of the old admin area count as chosen", async (t) =>
+	test("titles of the original count as chosen", async (t) =>
 	{
 		const channels = ["Rhythm", "", "Voices", ""].map((title, i) => ({ enabled: true, displayOrder: i + 1, title, icon: "" }));
 		const { admin } = await start(t, { state: { uuid: "", name: "", sessionName: "", auxes: [], channels } });

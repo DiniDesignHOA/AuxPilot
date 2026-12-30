@@ -106,7 +106,7 @@ allow it until the next restart of the computer with `sudo sysctl net.ipv4.ip_un
 ## Coming from OSCWebMixer2
 
 Starting, Docker and the `config` folder stay the same. The original can still read its files, so you can go back.
-Before AuxPilot changes them for the first time, it makes a copy. The original interface is still there at `/classic`.
+Before AuxPilot changes them for the first time, it makes a copy.
 
 ## Questions
 
