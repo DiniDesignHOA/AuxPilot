@@ -73,7 +73,7 @@ export function createPresets(send)
 	let shownRevision = null;
 	let isReady = false;
 
-	const name = element("input", { placeholder: l("placeholder"), label: l("nameLabel"), maxLength: 60, autocomplete: "off", onkeydown: (event) => event.key === "Enter" && save() });
+	const name = element("input", { placeholder: l("placeholder"), label: l("nameLabel"), maxLength: 60, autocomplete: "off", onkeydown: (event) => { if(event.key === "Enter") { save(); } } });
 	const saveButton = element("button", { className: "primary", textContent: l("save"), onclick: save });
 	const file = element("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: upload });
 	const list = element("div", { className: "presetList" });

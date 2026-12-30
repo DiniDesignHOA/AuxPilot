@@ -118,3 +118,20 @@ describe("groups and order in the admin area", () =>
 		assert.equal(lookOf({ label: "Kick", colour: "", icon: "", noIcon: true }).icon, "");
 	});
 });
+
+test("a name for a preset can be typed, and Enter saves it", async () =>
+{
+	const { FakeNode } = require("./helpers/fakeNode.js");
+	globalThis.document = { createElement: () => new FakeNode() };
+	await ready;
+	const { createPresets } = await import("../admin/panel/presets.js");
+	const sent = [];
+	const page = createPresets(async (request) => { sent.push(request); return null; }).element;
+	const [input] = page.all("presetNew")[0].children;
+	input.value = "Show";
+	//false would keep the browser from typing the letter
+	assert.notEqual(input.onkeydown({ key: "S" }), false);
+	assert.deepEqual(sent, []);
+	input.onkeydown({ key: "Enter" });
+	assert.deepEqual(sent, [{ action: "save", name: "Show" }]);
+});
