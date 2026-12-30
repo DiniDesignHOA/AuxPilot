@@ -2,14 +2,13 @@
  * What this device remembers. Without storage (private browsing) it just forgets.
  */
 
-//the old name of this project stays here, otherwise every device would forget its settings
-const MIX = "monitorpilot.mix";
-const FIXED_PAN = "monitorpilot.fixedPan";
-const SCREEN_HINT = "monitorpilot.screenHintSeen";
-const VIEW = "monitorpilot.view";
-const INSTALL_HINT = "monitorpilot.installHintHidden";
-const MORE = "monitorpilot.more";
-const DEVICE = "monitorpilot.device";
+const MIX = "auxpilot.mix";
+const FIXED_PAN = "auxpilot.fixedPan";
+const SCREEN_HINT = "auxpilot.screenHintSeen";
+const VIEW = "auxpilot.view";
+const INSTALL_HINT = "auxpilot.installHintHidden";
+const MORE = "auxpilot.more";
+const DEVICE = "auxpilot.device";
 
 function read(key)
 {

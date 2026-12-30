@@ -94,7 +94,7 @@ export function createPresets(send)
 		}
 	}
 
-	/** @returns {Promise<boolean>} whether it was done. A name that exists already needs a confirmation */
+	/** A name that exists already needs a confirmation */
 	async function add(request)
 	{
 		const answer = await send(request);

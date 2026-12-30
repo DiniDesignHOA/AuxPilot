@@ -27,9 +27,6 @@ export function createPainter(draw)
 				isWaiting = true;
 				requestAnimationFrame(flush);
 			}
-		},
-
-		/** everything is going to be drawn anyway */
-		clear: () => changed.clear()
+		}
 	};
 }

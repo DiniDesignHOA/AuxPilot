@@ -1,4 +1,4 @@
-const RELOADED = "monitorpilot.reloadedFor";
+const RELOADED = "auxpilot.reloadedFor";
 
 /** the version of the files this page was loaded from, empty when the server is too old to know it */
 const pageVersion = () => document.querySelector('meta[name="version"]')?.content || null;

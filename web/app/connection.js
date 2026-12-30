@@ -50,10 +50,9 @@ const TICK = 250;
  * @param {() => void} [callbacks.onDoubt] - nothing may be changed until onConfirmed or onLost
  * @param {() => void} [callbacks.onConfirmed] - the connection still works, all values are up to date
  * @param {() => void} [callbacks.onStuck] - no attempt gets anywhere although the server answers. Called repeatedly
- * @param {(name: string) => void} [callbacks.onStep] - to measure times
  * @param {Array<string>} [callbacks.protocols] - the token of the admin area
  */
-export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirmed = () => {}, onStuck = () => {}, onStep = () => {}, protocols = [] })
+export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirmed = () => {}, onStuck = () => {}, protocols = [] })
 {
 	const { origin } = new URL(url.replace(/^ws/, "http"));
 
@@ -90,7 +89,6 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 		{
 			return;
 		}
-		onStep("attempt");
 		const attempt = new WebSocket(`${url}&claim=1`, protocols);
 		attempts.set(attempt, Date.now());
 		attempt.onopen = () =>
@@ -128,7 +126,6 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 
 	function sendNudge()
 	{
-		onStep("nudge");
 		const timer = nudgeTimer = setTimeout(sendNudge, NUDGE_INTERVAL);
 		nudge(origin)?.then((isAnswered) => onNudged(isAnswered, timer));
 	}
@@ -159,7 +156,6 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 
 	function use(established)
 	{
-		onStep("connected");
 		stopHelping();
 		clearTimeout(retryTimer);
 		retryTimer = null;
@@ -190,7 +186,6 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 			check = null;
 			if(isDoubt)
 			{
-				onStep("confirmed");
 				onConfirmed();
 			}
 			return;
@@ -215,7 +210,6 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 	/** the connection is lost, or an attempt didn't work */
 	function fail()
 	{
-		onStep(isReady ? "lost" : "failed");
 		//losing a working connection is no failed attempt, so there is no pause
 		const pause = isReady ? 0 : PAUSES[Math.min(failures++, PAUSES.length - 1)];
 		drop();
@@ -286,8 +280,7 @@ export function connect(url, { onMessage, onLost, onDoubt = () => {}, onConfirme
 			}
 			else if(isReady && !check?.isDoubt)
 			{
-				onStep("check");
-				onDoubt();
+					onDoubt();
 				ask(true);
 			}
 		},

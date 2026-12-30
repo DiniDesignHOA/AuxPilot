@@ -84,7 +84,7 @@ catch(err)
 configManager.prepareFiles();
 
 // Configure logger to use settings from global config
-logger.configure(config.debug, false);
+logger.setDebug(config.debug);
 logger.info(snapshotReadsPerSecond > 0 ?
 	`After a snapshot the values are read again, at most ${snapshotReadsPerSecond} questions per second.` :
 	"After a snapshot the values are not read again (snapshotReadsPerSecond is 0).");
@@ -330,7 +330,7 @@ function mayUseSend(socket, send)
 		{
 			return false;
 		}
-		//values are only changed on the page "Alle Mixe", in the mix that is open there, and only with a password
+		//values are only changed on the page "All mixes", in the mix that is open there, and only with a password
 		return socket.isPanel ? socket.mix === send.aux && (send.isQuery || adminAuth.passwordSet) : send.isQuery;
 	}
 	return socket.mix === send.aux && isReleased(send.aux) && isChannelVisible(send.aux, send.channel) &&
@@ -893,7 +893,7 @@ async function changeConnection(nextConfig, { reads = snapshotReadsPerSecond, sw
 	revision++;
 	if(nextUDPPort)
 	{
-		hasClosedOSC || stopOSC();
+		hasClosedOSC || udpPort.close();
 		useOSC(nextUDPPort);
 	}
 	setTimeout(closeOtherNetworks, 1000); //the answer for the admin comes first
@@ -1211,14 +1211,6 @@ function startServer()
 		next();
 	}, adminAuth.middleware);
 
-	if(isSimulatorMode)
-	{
-		app.get("/", (req, res, next) => {
-			logTime("page requested");
-			next();
-		});
-	}
-
 	app.get(["/", "/index.html"], (req, res) => {
 		res.set("Cache-Control", "no-cache").type("html").send(readPage());
 	});
@@ -1444,13 +1436,6 @@ function startServer()
 	app.post('/api/presets/:uuid/load', (req, res) => {
 		try {
 			const { uuid } = req.params;
-
-			if (!uuid) {
-				return res.status(400).json({
-					success: false,
-					message: "Preset UUID is required."
-				});
-			}
 
 			const preset = configManager.getPresetById(uuid);
 
@@ -1682,28 +1667,6 @@ function isAdminSocket(req)
 	return req.url.split("?")[0] == "/admin";
 }
 
-/**
- * Numbers for the log, so it shows no addresses and none of the random names of browsers
- * @type {Map<string, number>}
- */
-const deviceNumbers = new Map();
-
-/**
- * In simulator mode, log when something happened, to find out why connecting takes long
- * @param {string} text
- * @param {WebSocket} [socket]
- */
-function logTime(text, socket)
-{
-	if(isSimulatorMode)
-	{
-		const from = socket ? `device ${socket.deviceNumber}, connection ${socket.number}: ` : "";
-		logger.info(`[TIME] ${new Date().toISOString().slice(11, 23)} ${from}${text}`);
-	}
-}
-
-let connectionCount = 0;
-
 /** a browser with two attempts to connect has to choose one of them within this time */
 const CLAIM_TIMEOUT = 10000;
 
@@ -1723,16 +1686,6 @@ function identify(socket, req)
 	socket.device = read("device");
 	socket.page = read("page");
 	socket.mustClaim = query.has("claim");
-	socket.number = ++connectionCount;
-	socket.openedAt = Date.now();
-	if(isSimulatorMode)
-	{
-		if(!deviceNumbers.has(socket.device) && deviceNumbers.size < 1000)
-		{
-			deviceNumbers.set(socket.device, deviceNumbers.size + 1);
-		}
-		socket.deviceNumber = deviceNumbers.get(socket.device);
-	}
 }
 
 function startWebSocketServer() {
@@ -1758,7 +1711,7 @@ function startWebSocketServer() {
 	wss.on("connection", function(socket, req)
 	{
 		socket.isAdmin = isAdminSocket(req);
-		//the page "Alle Mixe". The old admin area opens the same connection without a query
+		//the page "All mixes". The old admin area opens the same connection without a query
 		socket.isPanel = socket.isAdmin && new URLSearchParams(req.url.split("?")[1]).has("panel");
 		identify(socket, req);
 
@@ -1870,7 +1823,6 @@ function startConnection(socket)
 	socket.lastConfig = buildSettings(socket.isAdmin);
 	socket.send(buildConfig(socket.isAdmin));
 	sendMixesInUse();
-	logTime("connected, start data sent", socket);
 
 	//browsers answer a ping by themselves
 	socket.missedPings = 0;
@@ -1892,11 +1844,10 @@ function startConnection(socket)
 	});
 
 	//drop it from the list as soon as it closes, rather than waiting for the next broadcast to prune it
-	socket.on("close", function(code)
+	socket.on("close", function()
 	{
 		connections = connections.filter(conn => conn !== socket);
 		sendMixesInUse();
-		logTime(`closed after ${Date.now() - socket.openedAt} ms (code ${code})`, socket);
 		logger.debug(`Websocket client disconnected. (Total: ${connections.length})`);
 	});
 }
@@ -2731,14 +2682,6 @@ function broadcast(oscMsg, source)
 	connections = validConnections;
 }
 
-/**
- * Stop listening to OSC messages
- */
-function stopOSC()
-{
-	udpPort.close();
-}
-
 /** @param {osc.UDPPort} port */
 const closeOSC = (port) => new Promise((resolve) => { port.socket.once("close", resolve); port.close(); });
 
@@ -3012,7 +2955,7 @@ function askForOptional(addresses, limit = Infinity)
 	return missing.length > 0;
 }
 
-/** whether the sends are on, in the open mixes first. All others are only read for the page "Mixe" */
+/** whether the sends are on, in the open mixes first. All others are only read for the page "Mixes" */
 function askForSendStates(limit)
 {
 	const open = connections.filter(({ mix }) => mix);

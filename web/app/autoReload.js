@@ -3,7 +3,7 @@
  * browser waits for a connection that will never be established (Chrome does so for 4 minutes).
  * It must never become a loop.
  */
-const STORED = "monitorpilot.autoReload";
+const STORED = "auxpilot.autoReload";
 const PAUSE = 30000;
 const MAX_FAILED = 2;
 

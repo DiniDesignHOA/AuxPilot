@@ -251,7 +251,7 @@ function upgradeStatus(t, mixer, { path = "/", protocols = [], headers = {}, loc
 /**
  * Connect like a browser does.
  * @param {boolean} options.admin - connect like the old admin page
- * @param {boolean} options.panel - connect like the page "Alle Mixe". A password has to be "test-only"
+ * @param {boolean} options.panel - connect like the page "All mixes". A password has to be "test-only"
  * @param {number} options.mix - open this mix
  * @param {string} options.query - names of the device and the page
  * @param {string} options.localAddress - connect from this address

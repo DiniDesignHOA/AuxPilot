@@ -27,7 +27,7 @@ async function startProxy(t, target)
 	const sockets = new Set();
 	const held = [];
 	const release = () => held.splice(0).forEach((forward) => forward());
-	const proxy = { hanging: 0 };
+	const proxy = { hanging: 0, paths: [] };
 	const server = net.createServer((client) =>
 	{
 		sockets.add(client);
@@ -50,6 +50,7 @@ async function startProxy(t, target)
 	function forward(client)
 	{
 		client.resume();
+		client.once("data", (data) => proxy.paths.push(/^GET (\/\w*)/.exec(data)[1]));
 		const upstream = net.connect(target, "127.0.0.1");
 		sockets.add(upstream);
 		upstream.on("error", () => {});
@@ -95,7 +96,7 @@ async function visit(t, port, stored, session = {})
 	};
 }
 
-const HINT_SEEN = { "monitorpilot.screenHintSeen": "true" };
+const HINT_SEEN = { "auxpilot.screenHintSeen": "true" };
 
 describe("loading the page again", { concurrency: true }, () =>
 {
@@ -145,7 +146,7 @@ describe("loading the page again", { concurrency: true }, () =>
 	test("the own device never finds its mix in use, not even without a goodbye", async (t) =>
 	{
 		const mixer = await startMixer(t, await startDesk(t));
-		const stored = { ...HINT_SEEN, "monitorpilot.device": JSON.stringify("d".repeat(32)) };
+		const stored = { ...HINT_SEEN, "auxpilot.device": JSON.stringify("d".repeat(32)) };
 		const old = await connect(t, mixer, { mix: 1, query: `?device=${"d".repeat(32)}` });
 		old.pause();
 		assert.equal((await visit(t, mixer.httpPort, stored)).inUse, 0);
@@ -158,7 +159,7 @@ describe("connection of the page", { concurrency: true }, () =>
 	/** connection.js with everything it reports */
 	async function start(t, port)
 	{
-		const page = { steps: [], values: [], configs: 0, lost: 0, confirmed: 0, doubts: 0 };
+		const page = { values: [], configs: 0, lost: 0, confirmed: 0, doubts: 0 };
 		const { connect: open } = await load("connection");
 		page.connection = open(`ws://127.0.0.1:${port}/?page=${randomBytes(16).toString("hex")}`, {
 			onMessage: (message) =>
@@ -167,14 +168,9 @@ describe("connection of the page", { concurrency: true }, () =>
 				page.isStarted ||= message.config !== undefined;
 				page.values.push(...message.address?.endsWith("/send_level") ? [message.args[0]] : []);
 			},
-			onLost: () => { page.lost++; },
+			onLost: () => { page.lost++; page.isStarted = false; }, //settings also come later, without another connection
 			onDoubt: () => { page.doubts++; },
-			onConfirmed: () => { page.confirmed++; },
-			onStep: (name) =>
-			{
-				page.steps.push(name);
-				page.isStarted &&= name !== "connected"; //settings also come later, without another connection
-			}
+			onConfirmed: () => { page.confirmed++; }
 		});
 		t.after(() => page.connection.close());
 		return page;
@@ -187,7 +183,7 @@ describe("connection of the page", { concurrency: true }, () =>
 		proxy.hanging = 1;
 		const page = await start(t, proxy.port);
 		await waitFor(() => page.configs === 1, "the start data", 1000);
-		assert.deepEqual(page.steps, ["attempt", "nudge", "connected"]);
+		assert.deepEqual(proxy.paths.sort(), ["/", "/alive"], "one attempt and one web request");
 	});
 
 	test("movements from the time without WiFi don't reach the desk later, the page reads the current value", async (t) =>
@@ -206,7 +202,7 @@ describe("connection of the page", { concurrency: true }, () =>
 		await wait(1800);
 		page.connection.send({ address: levelAddress(1, 1), args: [8] });
 		proxy.deliver();
-		await waitFor(() => page.steps.filter((name) => name === "connected").length === 2 && page.isStarted, "new start data");
+		await waitFor(() => page.lost === 1 && page.isStarted, "new start data");
 		page.values.length = 0;
 		page.connection.send({ mix: 1 });
 		page.connection.send({ address: levelAddress(1, 1) + "/?" });
@@ -241,11 +237,11 @@ describe("connection of the page", { concurrency: true }, () =>
 
 	test("leaving the page ends the connection at once, coming back opens it again", async (t) =>
 	{
-		const mixer = await startMixer(t, await startDesk(t), { args: ["--simulator"] });
+		const mixer = await startMixer(t, await startDesk(t), { config: { debug: true } });
 		const page = await start(t, mixer.httpPort);
 		await waitFor(() => page.configs === 1, "the start data");
 		page.connection.leave();
-		await waitFor(() => /closed after \d+ ms/.test(mixer.output), "the goodbye", 500);
+		await waitFor(() => mixer.output.includes("client disconnected"), "the goodbye", 500);
 		await wait(1500);
 		assert.equal(page.configs, 1, "nothing happens while it is away");
 		page.connection.check();
@@ -330,20 +326,6 @@ describe("devices and pages on the server", { concurrency: true }, () =>
 		const mixer = await startMixer(t, await startDesk(t));
 		const response = await fetch(`${mixer.url}/alive?1`);
 		assert.deepEqual([response.status, response.headers.get("cache-control"), await response.text()], [204, "no-store", ""]);
-	});
-
-	test("times are only logged in simulator mode, without addresses and names of devices", async (t) =>
-	{
-		const desk = await startDesk(t);
-		const [normal, simulator] = [await startMixer(t, desk), await startMixer(t, await startDesk(t), { args: ["--simulator"] })];
-		for(const mixer of [normal, simulator])
-		{
-			await connect(t, mixer, { query: `?device=${DEVICE}&page=${PAGE}` });
-		}
-		await waitFor(() => /device 1, connection 1: connected, start data sent/.test(simulator.output), "the time");
-		const lines = simulator.output.split("\n").filter((line) => line.includes("[TIME]")).join("\n");
-		assert.doesNotMatch(lines, /127\.0\.0|aaaa|cccc/);
-		assert.doesNotMatch(normal.output, /\[TIME\]/);
 	});
 });
 
@@ -458,7 +440,7 @@ test("a connection that stays half established for ever: the page loads itself a
 	const look = ({ mix, view, page, selected, isLocked }) => ({ mix, view, page, selected, isLocked });
 	const before = look(page);
 	assert.equal(before.isLocked, true);
-	const fixed = stored["monitorpilot.fixedPan"];
+	const fixed = stored["auxpilot.fixedPan"];
 	assert.match(fixed, /"1":/);
 
 	isMute = true;
@@ -475,7 +457,7 @@ test("a connection that stays half established for ever: the page loads itself a
 	page = await visit(t, port, left.stored, left.session);
 	assert.ok(page.usable < LIMIT);
 	assert.deepEqual(look(page), before);
-	assert.equal(left.stored["monitorpilot.fixedPan"], fixed);
+	assert.equal(left.stored["auxpilot.fixedPan"], fixed);
 	assert.deepEqual(desk.changes, []);
 });
 

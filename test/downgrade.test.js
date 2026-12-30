@@ -20,6 +20,9 @@ function unpackOriginal(t)
 	{
 		const archive = execFileSync("git", ["archive", ORIGINAL, "index.js", "lib", "web"], { cwd: ROOT, maxBuffer: 1e8, stdio: ["ignore", "pipe", "ignore"] });
 		execFileSync("tar", ["-xf", "-"], { cwd: dir, input: archive });
+		//the original requires this package but never uses it, and this version doesn't install it any more
+		fs.mkdirSync(path.join(dir, "lib", "node_modules", "ora"), { recursive: true });
+		fs.writeFileSync(path.join(dir, "lib", "node_modules", "ora", "index.js"), "");
 		return dir;
 	}
 	catch(err)

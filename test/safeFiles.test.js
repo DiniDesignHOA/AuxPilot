@@ -135,7 +135,7 @@ describe("saving settings", { concurrency: true }, () =>
 		for(const content of ['{"server"', "{}", "null"])
 		{
 			const folder = createFolder(t, { "global.json": content });
-			const { status, stderr } = folder.run("const config = manager.getGlobalConfigOrDefault(); manager.prepareFiles(); if(config.server.port !== 80) process.exit(5); manager.saveGlobalConfig(config);");
+			const { status, stderr } = folder.run("const config = manager.getGlobalConfigOrDefault(); manager.prepareFiles(); if(config.server.port !== 80) process.exit(5); manager.saveConnection({ config });");
 			assert.equal(status, 1);
 			assert.match(stderr, /config\/global\.json is damaged/);
 			assert.equal(folder.read("global.json"), content);

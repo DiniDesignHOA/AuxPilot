@@ -31,7 +31,6 @@
     "dependencies": {
         "colortranslator": "^6.1.1",
         "express": "^4.22.1",
-        "ora": "^5.4.1",
         "osc": "github:castles/osc.js",
         "ws": "8.23.4"
     },
