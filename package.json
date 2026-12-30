@@ -1,7 +1,7 @@
 {
     "name": "auxpilot",
     "main": "index.js",
-    "version": "2.5.9",
+    "version": "1.0.2",
     "description": "Musicians set their own monitor mix on phone or tablet, straight on a DiGiCo SD or Quantum console.",
     "author": "Marc Castles",
     "homepage": "https://github.com/DiniDesignHOA/AuxPilot",
