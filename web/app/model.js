@@ -7,14 +7,12 @@ const ASK_AGAIN_AFTER = 3000;
  * @param {object} callbacks
  * @param {(message: object) => void} callbacks.send - send a message to the server
  * @param {(channel: number) => void} callbacks.onChange - a value of a channel has changed
- * @param {() => void} [callbacks.onComplete] - all values of the mix have arrived
  */
-export function createModel({ send, onChange, onComplete = () => {} })
+export function createModel({ send, onChange })
 {
 	let mix = null;
 	let channels = [];
 	let askTimer = null;
-	let isComplete = false;
 	const values = { level: new Map(), pan: new Map() };
 	/** channels the desk has turned off in this mix. Only the desk tells when one is on again */
 	const off = new Set();
@@ -27,15 +25,6 @@ export function createModel({ send, onChange, onComplete = () => {} })
 	const address = (channel, parameter) => `/Input_Channels/${channel}/Aux_Send/${mix.channel}/send_${parameter}`;
 	const parameters = () => mix.stereo ? ["level", "pan"] : ["level"]; //there is no panorama in mono
 	const ask = (channel, parameter) => send({ address: address(channel, parameter) + "/?" });
-
-	function checkComplete()
-	{
-		if(!isComplete && parameters().every((parameter) => channels.every((channel) => values[parameter].has(channel))))
-		{
-			isComplete = true;
-			onComplete();
-		}
-	}
 
 	function askMissing()
 	{
@@ -89,9 +78,7 @@ export function createModel({ send, onChange, onComplete = () => {} })
 			model.close();
 			mix = newMix;
 			channels = newChannels;
-			isComplete = false;
 			askMissing();
-			checkComplete();
 			askTimer = setInterval(askMissing, ASK_AGAIN_AFTER);
 		},
 
@@ -163,7 +150,6 @@ export function createModel({ send, onChange, onComplete = () => {} })
 			}
 			values[match[3]].set(channel, args[0]);
 			onChange(channel);
-			checkComplete();
 		},
 
 		/**

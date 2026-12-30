@@ -336,26 +336,14 @@ describe("devices and pages on the server", { concurrency: true }, () =>
 	{
 		const desk = await startDesk(t);
 		const [normal, simulator] = [await startMixer(t, desk), await startMixer(t, await startDesk(t), { args: ["--simulator"] })];
-		const timeline = { reason: "reload", steps: [["html", 12], ["attempt", 30.4], ["usable", 99]] };
 		for(const mixer of [normal, simulator])
 		{
-			const client = await connect(t, mixer, { query: `?device=${DEVICE}&page=${PAGE}` });
-			assert.equal(client.config.isSimulator, mixer === simulator ? true : undefined);
-			client.sendRaw(JSON.stringify({ timeline }));
-			client.sendRaw(JSON.stringify({ timeline: { reason: "hello", steps: [] } }));
-			await waitFor(() => /Refused/.test(mixer.output), "the refusal");
+			await connect(t, mixer, { query: `?device=${DEVICE}&page=${PAGE}` });
 		}
-		assert.match(simulator.output, /device 1, connection 1: browser: reload: html 12, attempt 30, usable 99 ms/);
+		await waitFor(() => /device 1, connection 1: connected, start data sent/.test(simulator.output), "the time");
 		const lines = simulator.output.split("\n").filter((line) => line.includes("[TIME]")).join("\n");
 		assert.doesNotMatch(lines, /127\.0\.0|aaaa|cccc/);
 		assert.doesNotMatch(normal.output, /\[TIME\]/);
-
-		const { formatTimeline } = require("../lib/timeline.js");
-		for(const broken of [null, {}, { reason: "reload" }, { reason: "reload", steps: [["html\n", 1]] }, { reason: "reload", steps: [["html", "1"]] },
-			{ reason: "reload", steps: Array(61).fill(["html", 1]) }])
-		{
-			assert.equal(formatTimeline(broken), null);
-		}
 	});
 });
 

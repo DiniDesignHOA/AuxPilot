@@ -87,4 +87,4 @@ All texts are in `lib/texts/de.json` and `lib/texts/en.json`, with the same keys
 (`fillPage()` in `lib/texts.js`), the browser reads them with `text()` and `later()` from `web/app/texts.js`. A text made with
 `later()` follows the language by itself. Names of suggested groups are saved in German and only translated when they are shown.
 `test/language.test.js` reports missing and unused texts, and text that is written directly into the code.
-The log is always in English. `/classic` and the page `/verbindungstest`, which measures connections in simulator mode, are not translated.
+The log is always in English. `/classic` is not translated.

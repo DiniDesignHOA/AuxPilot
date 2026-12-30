@@ -52,9 +52,8 @@ const reloadButton = document.getElementById("reload");
  * @param {(message: object) => void} callbacks.send
  * @param {() => void} callbacks.onChangeMix
  * @param {(mayReload: () => boolean) => void} [callbacks.onReload] - load the page again, unless something is being moved
- * @param {() => void} [callbacks.onReady] - the mix is open and all its values are known
  */
-export function createMixView({ send, onChangeMix, onReload, onReady })
+export function createMixView({ send, onChangeMix, onReload })
 {
 	let mix = null;
 	let channels = [];
@@ -71,7 +70,7 @@ export function createMixView({ send, onChangeMix, onReload, onReady })
 	/** the selected channel was hidden. Nothing is selected until the next touch */
 	let isSelectionGone = false;
 
-	const model = createModel({ send, onChange: (channel) => painter.add(channel), onComplete: onReady });
+	const model = createModel({ send, onChange: (channel) => painter.add(channel) });
 	const faders = createFaders(fadersView, { model, isVertical: () => layout.isVertical, isLocked: () => isLocked, isPanFixed: () => isFixed, onSelect: select });
 	const stage = createStage(stageView, { model, isLocked: () => isLocked, isPanFixed: () => isFixed, onSelect: select });
 	const panButtons = createPanButtons(document.getElementById("panButtons"), setPan);

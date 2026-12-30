@@ -22,9 +22,7 @@ const { createQuestions } = require('./lib/questions.js');
 const { getStateAddress, parseSendState, isSendOff } = require('./lib/sendState.js');
 const { STEREO, getStereoAddress, isStereoChannel } = require('./lib/channelStereo.js');
 const { isSimulatorAddress, parseMeters } = require('./lib/simulator.js');
-const { formatTimeline } = require('./lib/timeline.js');
 const { readVersion, addVersion } = require('./lib/version.js');
-const { createConnectionTest } = require('./lib/connectionTest/server.js');
 const { changeMixes, Refusal } = require('./lib/mixAdmin.js');
 const { changeChannels } = require('./lib/channelAdmin.js');
 const presetFiles = require('./lib/presets.js');
@@ -58,16 +56,6 @@ process.on("disconnect", () => process.exit(0));
  * The version this server was started with. The files may change while it is running.
  */
 const version = readVersion(__dirname);
-
-/**
- * A page to measure how long connecting takes, only in simulator mode
- */
-const connectionTest = isSimulatorMode ? createConnectionTest({
-	log: (text) => logTime(text),
-	renderPage: () => { const page = readPage(); return page.version === version ? page.html : null; },
-	renderClassic: () => fs.readFileSync(__dirname + "/web/classic.html", "utf-8"),
-	getConfig: () => loaded ? JSON.parse(buildConfig(false)).config : null
-}) : null;
 
 /**
  * Stores global configuration for webmixer
@@ -468,9 +456,7 @@ function buildConfig(isAdmin, snapshot = currentSnapshotName)
 			aux: auxilaries.filter((aux) => isAdmin || aux.enabled),
 			snapshot,
 			version,
-			...(isAdmin && { mayChange: adminAuth.passwordSet }),
-			//browsers only measure their times for the log below
-			...(isSimulatorMode && { isSimulator: true })
+			...(isAdmin && { mayChange: adminAuth.passwordSet })
 		}
 	});
 }
@@ -1151,7 +1137,6 @@ function createWebServer()
 			socket.destroy(); //nothing has been read yet
 		}
 	});
-	connectionTest?.watch(created);
 	return created;
 }
 
@@ -1232,7 +1217,6 @@ function startServer()
 			logTime("page requested");
 			next();
 		});
-		connectionTest.addRoutes(app);
 	}
 
 	app.get(["/", "/index.html"], (req, res) => {
@@ -1777,7 +1761,6 @@ function startWebSocketServer() {
 		//the page "Alle Mixe". The old admin area opens the same connection without a query
 		socket.isPanel = socket.isAdmin && new URLSearchParams(req.url.split("?")[1]).has("panel");
 		identify(socket, req);
-		socket.isTest = connectionTest?.isTest(req) === true;
 
 		//the mix a musician has opened
 		socket.mix = null;
@@ -1888,14 +1871,7 @@ function startConnection(socket, req)
 	socket.lastConfig = buildSettings(socket.isAdmin);
 	socket.send(buildConfig(socket.isAdmin));
 	sendMixesInUse();
-	if(socket.isTest)
-	{
-		connectionTest.answered(req, socket);
-	}
-	else
-	{
-		logTime("connected, start data sent", socket);
-	}
+	logTime("connected, start data sent", socket);
 
 	//browsers answer a ping by themselves
 	socket.missedPings = 0;
@@ -1921,10 +1897,7 @@ function startConnection(socket, req)
 	{
 		connections = connections.filter(conn => conn !== socket);
 		sendMixesInUse();
-		if(!socket.isTest)
-		{
-			logTime(`closed after ${Date.now() - socket.openedAt} ms (code ${code})`, socket);
-		}
+		logTime(`closed after ${Date.now() - socket.openedAt} ms (code ${code})`, socket);
 		logger.debug(`Websocket client disconnected. (Total: ${connections.length})`);
 	});
 }
@@ -1951,7 +1924,7 @@ function pushConfig()
 			connection.mix = null;
 		}
 		const kind = connection.isPanel ? 1 : 0;
-		if(!connection.isTest && connection.readyState === webSocket.OPEN && connection.lastConfig !== settings[kind])
+		if(connection.readyState === webSocket.OPEN && connection.lastConfig !== settings[kind])
 		{
 			connection.lastConfig = settings[kind];
 			connection.send(configs[kind]);
@@ -2080,7 +2053,6 @@ function refuse(socket, reason, data)
  * - ask for a level or pan: {"address": "/Input_Channels/1/Aux_Send/3/send_level/?"}
  * - change a level or pan: {"address": "/Input_Channels/1/Aux_Send/3/send_level", "args": [-6]}
  * - ask whether the connection still works: {"check": 1}
- * - in simulator mode, tell how long connecting took: {"timeline": {...}}
  * Anything else is refused, see mayUseSend().
  * @param {WebSocket} socket
  * @param {Buffer} data
@@ -2107,12 +2079,6 @@ function handleBrowserMessage(socket, data)
 		return;
 	}
 
-	if(socket.isTest && !Number.isInteger(msg?.check))
-	{
-		refuse(socket, "connection test", data);
-		return;
-	}
-
 	if(msg?.mix !== undefined)
 	{
 		const released = Number.isInteger(msg.mix) && (socket.isPanel ? msg.mix >= 1 && msg.mix <= countAuxes() : isReleased(msg.mix));
@@ -2134,20 +2100,6 @@ function handleBrowserMessage(socket, data)
 	if(Number.isInteger(msg?.check))
 	{
 		socket.send(JSON.stringify({ checked: msg.check }));
-		return;
-	}
-
-	if(isSimulatorMode && msg?.timeline !== undefined)
-	{
-		const line = formatTimeline(msg.timeline);
-		if(line)
-		{
-			logTime("browser: " + line, socket);
-		}
-		else
-		{
-			refuse(socket, "invalid times", data);
-		}
 		return;
 	}
 

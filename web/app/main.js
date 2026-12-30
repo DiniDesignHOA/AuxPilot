@@ -8,7 +8,6 @@ import { showScreenHintOnce } from "./screenHint.js";
 import { createMixView } from "./mix.js";
 import { preventPull } from "./pullGuard.js";
 import { setUpFullScreen } from "./fullScreen.js";
-import { createTimeline } from "./timeline.js";
 import { showToast } from "./toast.js";
 import { setText } from "./element.js";
 import { later, readTexts, setLanguage } from "./texts.js";
@@ -43,14 +42,6 @@ let openMix = null;
 /** the configuration has arrived since connecting. Every other one brings changed settings */
 let isConfigured = false;
 
-/** times are only wanted by a server in simulator mode */
-let isMeasured = false;
-const timeline = createTimeline();
-const [navigation] = performance.getEntriesByType("navigation");
-timeline.start(navigation?.type ?? "navigate", 0);
-timeline.mark("html", navigation?.responseEnd || 0);
-timeline.mark("script");
-
 let offlineTimer = null, reloadTimer = null;
 
 /** page and server come from different versions, nothing may be used */
@@ -84,7 +75,6 @@ const connection = connect(`ws://${location.host}/?device=${deviceName()}&page=$
 	onLost()
 	{
 		isConfigured = false;
-		timeline.start("lost");
 		mixView.disconnect();
 		closeDialog();
 		showConnecting();
@@ -101,7 +91,6 @@ const connection = connect(`ws://${location.host}/?device=${deviceName()}&page=$
 			return showWrongVersion();
 		}
 		showConnected();
-		finishTimeline();
 	},
 	onStuck()
 	{
@@ -109,11 +98,10 @@ const connection = connect(`ws://${location.host}/?device=${deviceName()}&page=$
 		{
 			location.reload();
 		}
-	},
-	onStep: (name) => timeline.mark(name)
+	}
 });
 
-const mixView = createMixView({ send: (message) => connection.send(message), onChangeMix: changeMix, onReady: finishTimeline, onReload: reload });
+const mixView = createMixView({ send: (message) => connection.send(message), onChangeMix: changeMix, onReload: reload });
 reloadOffline.addEventListener("click", () => reload());
 
 preventPull(() => openMix !== null);
@@ -129,7 +117,6 @@ function comeBack()
 {
 	if(document.visibilityState === "visible")
 	{
-		timeline.start("return");
 		connection.check();
 	}
 }
@@ -199,15 +186,6 @@ function showConnected()
 	app.inert = false;
 }
 
-function finishTimeline()
-{
-	const times = timeline.finish();
-	if(times && isMeasured)
-	{
-		connection.send({ timeline: times });
-	}
-}
-
 /**
  * The server sends the configuration whenever a connection has been opened, and again when the admin changes something
  */
@@ -233,8 +211,6 @@ function onConfig(config)
 		return;
 	}
 	isConfigured = true;
-	isMeasured = config.isSimulator === true;
-	timeline.mark("config");
 	mixView.setSnapshot(config.snapshot);
 	showConnected();
 	const mix = recallMix(mixes);
@@ -245,7 +221,6 @@ function onConfig(config)
 	else
 	{
 		showPicker();
-		finishTimeline();
 	}
 }
 
