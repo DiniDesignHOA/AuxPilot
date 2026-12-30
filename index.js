@@ -1089,7 +1089,7 @@ function logPortError(name, port, err, setting)
 let hasWarnedAboutVersion = false;
 
 /**
- * The page for musicians, together with the version its files have now
+ * The page for musicians, with the version its files have now
  */
 function readPage()
 {
@@ -1099,7 +1099,7 @@ function readPage()
 		hasWarnedAboutVersion = true;
 		logger.warn("The files of AuxPilot have changed since it was started. Please restart it, pages that are loaded now don't work.");
 	}
-	return { version: current, html: texts.fillPage(addVersion(fs.readFileSync(__dirname + "/web/index.html", "utf-8"), current)) };
+	return texts.fillPage(addVersion(fs.readFileSync(__dirname + "/web/index.html", "utf-8"), current));
 }
 
 /** Problems with saving have a message for people, everything else is only for the log */
@@ -1220,7 +1220,7 @@ function startServer()
 	}
 
 	app.get(["/", "/index.html"], (req, res) => {
-		res.set("Cache-Control", "no-cache").type("html").send(readPage().html);
+		res.set("Cache-Control", "no-cache").type("html").send(readPage());
 	});
 
 	app.get("/manifest.json", (req, res) => {
@@ -1782,7 +1782,7 @@ function startWebSocketServer() {
 		//nothing and may do nothing until the page closes it
 		if(!socket.mustClaim)
 		{
-			startConnection(socket, req);
+			startConnection(socket);
 			return;
 		}
 		const timer = setTimeout(() => socket.terminate(), CLAIM_TIMEOUT);
@@ -1792,7 +1792,7 @@ function startWebSocketServer() {
 			clearTimeout(timer);
 			if(loaded && readClaim(socket, data))
 			{
-				startConnection(socket, req);
+				startConnection(socket);
 				return;
 			}
 			socket.close();
@@ -1851,9 +1851,8 @@ function isTooLate(socket, msg)
 /**
  * From now on the browser gets values and may send changes
  * @param {WebSocket} socket
- * @param {http.IncomingMessage} req
  */
-function startConnection(socket, req)
+function startConnection(socket)
 {
 	//the page has given up its old connection. Changes that are still stuck in it would be too late
 	for(const old of connections.filter((other) => socket.page && other.page === socket.page))
