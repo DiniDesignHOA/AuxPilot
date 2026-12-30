@@ -11,7 +11,3 @@ node_modules*
 /dist/
 tmp/
 .env*
-# only kept locally
-/CLAUDE.md
-/entwurf/
-/docs/fallback-plan.md
