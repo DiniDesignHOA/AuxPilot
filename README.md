@@ -154,6 +154,8 @@ AuxPilot exists because of **[OSCWebMixer2](https://github.com/castles/OSCWebMix
 Also included: [instrument icons](https://www.smashingmagazine.com/2016/05/freebie-music-instrument-icons-39-icons-png-svg/)
 by IconCrafts, published by Smashing Magazine ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), eight more drawn for AuxPilot, and the font News Cycle by Nathan Willis ([SIL Open Font License](web/fonts/OFL.txt)).
 
+AuxPilot was developed with the help of AI (Claude by Anthropic).
+
 ## License
 
 [MIT](LICENSE), like the original.

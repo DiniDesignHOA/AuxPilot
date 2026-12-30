@@ -1,4 +1,4 @@
-/* from entwurf/Main.dc.html. The strips themselves are the ones of the tablet, see web/app/faders.css */
+/* The strips themselves are the ones of the tablet, see web/app/faders.css */
 #app.wide #menu, #app.wide #notices { display: none; }
 #app.wide > main { height: 100vh; height: 100dvh; padding: 0; overflow: auto; }
 #app.wide #page { height: 100%; }

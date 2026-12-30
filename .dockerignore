@@ -15,3 +15,9 @@ config-*/
 offline/
 demo/
 .env*
+# not needed to run
+.github/
+docs/
+test/
+CLAUDE.md
+entwurf/

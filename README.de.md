@@ -156,6 +156,8 @@ Ohne **[OSCWebMixer2](https://github.com/castles/OSCWebMixer2)** und den Vorgän
 Außerdem enthalten: [Instrumentensymbole](https://www.smashingmagazine.com/2016/05/freebie-music-instrument-icons-39-icons-png-svg/)
 von IconCrafts, veröffentlicht vom Smashing Magazine ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), acht weitere, für AuxPilot gezeichnet, und die Schrift News Cycle von Nathan Willis ([SIL Open Font License](web/fonts/OFL.txt)).
 
+AuxPilot wurde mit Hilfe von KI (Claude von Anthropic) entwickelt.
+
 ## Lizenz
 
 [MIT](LICENSE), wie das Original.

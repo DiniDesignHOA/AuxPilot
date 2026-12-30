@@ -23,7 +23,7 @@ const TOKEN_AGAIN_AFTER = 1000;
 const REARRANGE_AGAIN_AFTER = 100;
 
 /**
- * All mixes for the admin, like entwurf/Main.dc.html. Opening it, turning pages and changing the mix
+ * All mixes for the admin. Opening it, turning pages and changing the mix
  * send nothing to the desk. The server checks every change, too.
  * @param {number} [number] - of the mix to show, otherwise the first one
  */
