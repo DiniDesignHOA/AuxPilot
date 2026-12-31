@@ -1,8 +1,7 @@
-![AuxPilot on a tablet and a phone](docs/images/en/banner.png)
+# AuxPilot by OSCWebmixer2
 
-# AuxPilot OSCWebmixer2
-
-**Every musician sets their own monitor mix, on phone or tablet, straight on the DiGiCo console.**
+We have used OSCWebmixer2 some time now, after some testing i found it needed a mockup and some tweekings for easier handling. Now it got better security restrictions and new browser interface like the other mixing apps for other consoles out there. I tested it on Macs, Windows Machines, Android tablets, iPads, Android phone and iPhones. Theres no lag and has now dynamic sizes of all the devices. 
+If you found something strange, make it an issue so i can look into it fast. 
 
 [Deutsch](README.de.md) | [Quick start](#quick-start) | [Laptop](docs/portable.md) | [Docker](docs/docker.md) | [Security](docs/security.md) | [Development](docs/development.md) | [Credits](#credits)
 
@@ -13,7 +12,8 @@ the browser, tap their mix and start mixing. There is nothing to install on thei
 > AuxPilot is a fork of **[OSCWebMixer2](https://github.com/castles/OSCWebMixer2)** by Marc Castles, with a new
 > interface and stricter rights. The connection to the console is his work. See [Credits](#credits).
 
-## For musicians
+## Screenshots
+### For musicians
 
 <table>
   <tr>
@@ -32,12 +32,13 @@ On a tablet there are up to 12 faders side by side, and you can show faders and 
 
 ![Tablet: faders and stage next to each other](docs/images/en/tablet-both.png)
 
+* **Panning like an Engine:** the musicians can now pan like its an engine behind
 * **In-ear or wedge:** in-ear mixes have faders and the stage, wedges only faders. Mono mixes have no pan.
 * **Fix the pan:** then only the level can be changed on that device.
 * **Lock:** protects against accidental touches.
 * **Lost connection:** AuxPilot says so and locks the faders until it is back.
 
-## For the engineer
+### For the engineer
 
 ![Admin area: settings of a mix](docs/images/en/admin-mixes.png)
 
@@ -62,17 +63,20 @@ You need a DiGiCo SD Series or Quantum console and a computer with Windows, macO
 | [Laptop with macOS](#on-a-laptop) | the same | double-click `start-mac.command` |
 | [Server with Docker on Linux](#with-docker-on-linux) | a venue where it always runs | `docker compose up -d` |
 
-### On a laptop
+### start the server just with a laptop and a configurated wifi
 
 1. Install [Node.js](https://nodejs.org), version 22 or newer.
 2. On this page, choose *Code > Download ZIP* and unpack it.
-3. Double-click the start file. The first time it needs the internet, after that it doesn't.
+3. Double-click the start file. The first time it needs the internet (loading the needed files from github), after that it doesn't.
 4. Choose a password. The window then shows the address for the musicians, and has to stay open.
 
+#### need help?
 Windows and macOS ask before they run a downloaded file. What to do then, setting up at the venue, two networks, and what happens when something fails:
 **[AuxPilot on a laptop](docs/portable.md)**.
 
-**No console at hand?** `start-demo.cmd` (Windows) or `start-demo.command` (macOS) starts a simulated band with 37 channels, with its own settings.
+**no console at hand?**
+
+`start-demo.cmd` (Windows) or `start-demo.command` (macOS) starts a simulated band with 37 channels, with its own settings.
 All mixes are open. `start-offline-editor.cmd` is for the offline software of a console on the same Windows computer. Neither is for a show.
 
 ### With Docker on Linux
@@ -95,9 +99,8 @@ allow it until the next restart of the computer with `sudo sysctl net.ipv4.ip_un
 
 ### Connect the console
 
-1. On the console, open *External Control* and add the server as shown below.
-2. Open `/admin` on the server and enter the address of the console. Without a password this only works on the
-   computer AuxPilot runs on, at `http://localhost/admin`.
+1. On the console, open *External Control* and add the server as shown below like in the OSCWebMixer2.
+2. Switch over to the Browser and open `192.1xx.1xx.xx/admin` on the server and enter the address of the console. Without a password this only works on the computer AuxPilot runs on, at `http://localhost/admin`.
 3. Open the mixes for the musicians on the page *Mixes*. After a new installation all of them are locked.
 4. Open the address of the server on a phone or tablet.
 
